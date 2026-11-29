@@ -2595,16 +2595,29 @@ function listBody(m){
 }
 
 /* ========= ADD / EDIT ========= */
+function nextPropNo(dateAcq,skipId){
+ const yr=(String(dateAcq||'').match(/^(\d{4})/)||[])[1]||String(new Date().getFullYear());
+ const nums=[...S.region,...S.lab].filter(r=>r.id!==skipId).map(r=>String(r.propNumber||'').trim()).filter(Boolean);
+ const pat=[],cnt={};
+ nums.forEach(n=>{const m=n.match(/^(.+)-(\d{4})-(\d+)$/);if(m){pat.push({pre:m[1],y:m[2],q:+m[3],w:m[3].length});cnt[m[1]]=(cnt[m[1]]||0)+1}});
+ const pre=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'MOST-0102';
+ const same=pat.filter(x=>x.pre===pre&&x.y===yr);
+ const q=(same.length?Math.max(...same.map(x=>x.q)):0)+1,w=Math.max(3,...same.map(x=>x.w));
+ let out=pre+'-'+yr+'-'+String(q).padStart(w,'0');
+ while(nums.includes(out)){const m=out.match(/^(.*-)(\d+)$/);out=m[1]+String(+m[2]+1).padStart(m[2].length,'0')}
+ return out}
+function autoPn(){const f=fm.elements;f.propNumber.value=nextPropNo(f.dateAcq?f.dateAcq.value:'',fm.dataset.id)}
 function edit(m,id){
  if(!isAdmin())return;
  const r=id?S[m].find(x=>x.id===id):{};
  const dl=MASTER_DEFS.map(([k])=>`<datalist id="dl_${k}">${S.master[k].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('');
- mb.innerHTML=`<h3>${id?'Edit':'New'} ${MODS[m].name}</h3>${dl}<form id="fm" onsubmit="return saveRec(event,'${m}','${id||''}')"><div class="fg">`+
+ mb.innerHTML=`<h3>${id?'Edit':'New'} ${MODS[m].name}</h3>${dl}<form id="fm" data-id="${id||''}" onsubmit="return saveRec(event,'${m}','${id||''}')"><div class="fg">`+
  MODS[m].fields.map(f=>{
   const v=r[f.k]??'';const L=`<label>${f.l}</label>`;
   if(f.t==='calc')return`<div>${L}<input id="f_total" readonly value="${money(r.total||0)}"></div><div><label>Classification (auto)</label><input id="f_cls" readonly value="${cls(r)||'—'}"></div>`;
   if(f.t==='area')return`<div style="grid-column:1/-1">${L}<textarea name="${f.k}" rows="2">${esc(v)}</textarea></div>`;
-  return`<div>${L}<input name="${f.k}" value="${esc(v)}" ${f.t==='num'?'type="number" step="any" min="0"':f.t==='date'?'type="date"':''} ${f.list?`list="dl_${f.list}"`:''} ${f.k==='unitCost'||f.k==='qty'?'oninput="calcT()"':''}></div>`}).join('')+
+  if(f.k==='propNumber'){const pv=id?v:nextPropNo(r.dateAcq||'');return`<div><label>${f.l} <a href="#" onclick="autoPn();return false" style="font-weight:600;color:var(--pri)">⚡ Auto-generate</a></label><input name="propNumber" value="${esc(pv)}" oninput="this.dataset.auto='0'"></div>`}
+  return`<div>${L}<input name="${f.k}" value="${esc(v)}" ${f.t==='num'?'type="number" step="any" min="0"':f.t==='date'?'type="date"'+(id?'':' onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"'):''} ${f.list?`list="dl_${f.list}"`:''} ${f.k==='unitCost'||f.k==='qty'?'oninput="calcT()"':''}></div>`}).join('')+
  `</div><div class="mf"><button type="button" class="b" onclick="closeM()">Cancel</button><button class="b p">💾 Save</button></div></form>`;
  modal.classList.add('show');
 }
@@ -2614,6 +2627,7 @@ function saveRec(e,m,id){
  e.preventDefault();if(!isAdmin())return false;const d={};
  MODS[m].fields.forEach(f=>{if(f.t!=='calc')d[f.k]=fm.elements[f.k].value.trim()});
  d.total=num(d.unitCost)*num(d.qty);
+ if(!id&&!d.propNumber)d.propNumber=nextPropNo(d.dateAcq);
  if(id){Object.assign(S[m].find(x=>x.id===id),d)}else{d.id='i'+(S.seq++)+Date.now().toString(36);S[m].push(d)}
  // auto-add new dropdown values sa Master Data
  [['section','section'],['empStatus','empStatus'],['category','category'],['sub','sub'],['fund','fund'],['txType','txType'],['ics','ics'],['uom','uom'],['condition','condition'],['status','status'],['accountable','permanent']].forEach(([f,k])=>{
