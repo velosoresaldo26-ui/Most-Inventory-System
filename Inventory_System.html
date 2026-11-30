@@ -154,6 +154,21 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 
 .kpis{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}.kt b{font-size:22px}.kt span{font-size:11px}
 @media(min-width:1700px){.kpis{grid-template-columns:repeat(7,1fr)}.kt b{font-size:clamp(17px,1.2vw,22px)}.kt span{font-size:10.5px}}
+
+@page iss{size:A4 portrait;margin:8mm}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}.seg button{border:0;background:none;padding:8px 16px;cursor:pointer;font:inherit;font-weight:650;color:var(--mute)}.seg button.on{background:var(--pri);color:#fff}.seg small{opacity:.85;font-weight:500}
+#is_b tr.on td{background:#eaf6ef}#is_b td{white-space:normal}
+.isspg{page:iss;background:#fff;color:#000;font-family:'Times New Roman',Times,serif;font-size:11px;max-width:830px;margin:0 auto 18px;padding:16px 22px;border:1px solid var(--line);box-shadow:0 4px 16px rgba(8,60,40,.08);break-after:page}
+.isspg .ap{text-align:right;font-style:italic;font-size:12px}.isspg .vr{display:flex;justify-content:flex-end;gap:26px;font-size:10px;margin:2px 0 10px}
+.isspg h2{text-align:center;margin:6px 0 12px;font-size:14px;letter-spacing:.2px}
+.isspg .en,.isspg .en2{font-size:11px;margin:2px 0}.isspg .en2{display:flex;justify-content:space-between;margin-bottom:6px}
+.isspg table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+.isspg th,.isspg td{border:1px solid #000;padding:2px 5px;white-space:normal;background:#fff!important;color:#000;position:static;text-align:left;text-transform:none;letter-spacing:0;font-size:11px;vertical-align:middle;word-break:break-word}
+.isspg th{text-align:center;font-weight:700}.isspg tr.r td{height:6.4mm}.isspg td.c{text-align:center}.isspg td.n{text-align:right}
+.isspg table.bx{margin-top:-1px}.isspg td.eu{vertical-align:top;font-weight:400}
+.isspg td.sg{text-align:center;vertical-align:top;padding:4px 8px}.isspg td.sg .lb{text-align:left;font-weight:700;margin-bottom:6px}
+.isspg .nm{font-weight:700;text-decoration:underline;min-height:15px;margin-top:10px}.isspg .nm.e{text-decoration:none}.isspg .nm:first-of-type{margin-top:12px}.isspg .cp{font-size:9.5px;margin-bottom:2px}
+@media print{.isspg{border:0;box-shadow:none;margin:0;padding:0;max-width:none}#issout .isspg:last-child{break-after:auto}}
 </style>
 </head>
 <body>
@@ -2517,6 +2532,7 @@ const ICO={dash:_p('<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d=
 region:_p('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>'),
 lab:_p('<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/>'),
 icf:_p('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM8.5 12h7M8.5 16h7"/>'),
+iss:_p('<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>'),
 stk:_p('<path d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20.5 6v12"/>'),
 master:_p('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'),
 users:_p('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4 4"/>'),
@@ -2531,13 +2547,13 @@ ok:_p('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>'),
 bar:_p('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
 pie:_p('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
 bulb:_p('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')};
-const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',stk:'stk',master:'master',users:'users',acct:'acct'};
+const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',iss:'iss',stk:'stk',master:'master',users:'users',acct:'acct'};
 const isAdmin=()=>cfg.role==='admin';
-const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['stk','Property Stickers'],['master','Master Data'],...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
+const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],['master','Master Data'],...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
 function renderNav(){nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
  `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':'Staff – view only'})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
 function go(t){tab=t;render()}
-function render(){document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
+function render(){document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,iss:vIss,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
 
 /* ========= DASHBOARD ========= */
 function vDash(){
@@ -2668,6 +2684,119 @@ function vIcf(){
   <div>Witnessed by:<div>${esc(sig.w)}</div>Print Name and Signature<br>COA Auditor / Representative</div></div></div>`;
 }
 
+
+
+/* ========= ISSUANCE OF PROPERTY (PAR for PPE / ICS for Semi-Expendable) ========= */
+const ISSK='inventory_iss_v1',ISS_ROWS=20;
+const issP=(()=>{try{return JSON.parse(localStorage.getItem(ISSK)||'{}')||{}}catch(e){return{}}})();
+const issSave=()=>{try{localStorage.setItem(ISSK,JSON.stringify(issP))}catch(e){}};
+const iss={t:'PPE',q:'',sec:'',pc:'',sel:new Set(),no:'',fund:'',fundM:0,user:'',userM:0,pos:'',life:'5 yrs',date:new Date().toISOString().slice(0,10)};
+const f2=v=>num(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const issDate=v=>{if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleString('en-US',{month:'long'})+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()};
+const issDesc=r=>{let d=String(r.description||r.article||'').trim();const sn=String(r.serial||'').trim();if(sn&&!d.toUpperCase().includes(sn.toUpperCase()))d+=' SN: '+sn;return d};
+const issPool=()=>[...S.region,...S.lab].filter(r=>cls(r)===(iss.t==='PPE'?'PPE':'ICS'));
+const issItems=()=>issPool().filter(r=>iss.sel.has(r.id));
+function issShown(){const q=iss.q.trim().toLowerCase();return issPool().filter(r=>(!iss.sec||r.section===iss.sec)&&(!iss.pc||pcOf(r)===iss.pc)&&(!q||[r.propNumber,r.propNo,r.description,r.article,r.endUser,r.serial,r.accountable].join(' ').toLowerCase().includes(q)))}
+const $i=id=>document.getElementById(id);
+function issTab(t){iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;vIss()}
+function vIss(){
+ const pool=issPool(),ics=iss.t==='ICS';
+ const secs=[...new Set(pool.map(r=>r.section).filter(Boolean))].sort(),pcl=[...new Set(pool.map(pcOf).filter(Boolean))].sort();
+ main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>
+  <div class="seg"><button class="${!ics?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${ics?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button></div><span class="sp"></span>
+  <button class="b" onclick="issXlsx()">⬇ Download Excel</button><button class="b p" onclick="issPrint()">🖨 Print</button></div>
+  <div class="bar"><input id="is_q" placeholder="🔍 Search property no., description, end user…" value="${esc(iss.q)}" oninput="iss.q=this.value;issList()">
+  <select onchange="iss.sec=this.value;issList()" title="Division/Section"><option value="">All sections</option>${secs.map(x=>`<option ${x===iss.sec?'selected':''}>${esc(x)}</option>`).join('')}</select>
+  ${pcSel(pcl,iss.pc,"iss.pc=this.value;issList()")}
+  <button class="b" onclick="issAllShown()">Select all shown</button><button class="b" onclick="iss.sel.clear();issAuto();issList();issForm()">Clear</button><b id="is_n" style="margin-left:6px"></b></div>
+  <div class="tw" style="max-height:36vh"><table><thead><tr><th></th><th>Property Number</th><th>Description</th><th>End User</th><th>Section</th><th class="n">Unit Cost</th></tr></thead><tbody id="is_b"></tbody></table></div></div>
+  <div class="card noprint"><b>Form details</b><div class="fg" style="margin-top:8px">
+  <div><label>${ics?'ICS No.':'PAR No.'}</label><input id="is_no" value="${esc(iss.no)}" placeholder="${ics?'ICS-MOST020916-0255-01':'PAR-MOST131409-0049-01'}" oninput="iss.no=this.value;issForm()"></div>
+  <div><label>Fund Cluster</label><input id="is_fund" value="${esc(iss.fund)}" placeholder="e.g. 2026-AST-CO" oninput="iss.fund=this.value;iss.fundM=this.value?1:0;issForm()"></div>
+  <div><label>End User (name)</label><input id="is_user" value="${esc(iss.user)}" oninput="iss.user=this.value;iss.userM=this.value?1:0;issForm()"></div>
+  <div><label>End User – Position/Office</label><input value="${esc(iss.pos)}" oninput="iss.pos=this.value;issForm()"></div>
+  <div><label>${ics?'Received from':'Issued by'} (name)</label><input value="${esc(issP.name||'')}" oninput="issP.name=this.value;issSave();issForm()"></div>
+  <div><label>${ics?'Received from':'Issued by'} – Position</label><input value="${esc(issP.pos||'')}" placeholder="e.g. SUPPLY OFFICER" oninput="issP.pos=this.value;issSave();issForm()"></div>
+  <div><label>Date</label><input type="date" value="${esc(iss.date)}" oninput="iss.date=this.value;issForm()"></div>
+  ${ics?`<div><label>Estimated Useful Life (default)</label><input value="${esc(iss.life)}" oninput="iss.life=this.value;issForm()"></div>`:''}
+  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items. The “issued by” name is remembered on this device.</small></div>
+  <div id="issout"></div>`;
+ issList();issForm();
+}
+function issList(){const rows=issShown();
+ $i('is_b').innerHTML=rows.slice(0,500).map(r=>`<tr class="${iss.sel.has(r.id)?'on':''}"><td><input type="checkbox" style="width:auto" ${iss.sel.has(r.id)?'checked':''} onchange="issTog('${esc(r.id)}',this.checked)"></td><td>${esc(r.propNumber||r.propNo)}</td><td>${esc(issDesc(r))}</td><td>${esc(r.endUser)}</td><td>${esc(r.section)}</td><td class="n">${money(r.unitCost)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No items</td></tr>';
+ issCount()}
+function issCount(){const e=$i('is_n');if(e)e.textContent=iss.sel.size+' selected • '+issShown().length+' shown'}
+function issTog(id,on){on?iss.sel.add(id):iss.sel.delete(id);issAuto();issList();issForm()}
+function issAllShown(){issShown().forEach(r=>iss.sel.add(r.id));issAuto();issList();issForm()}
+function issAuto(){const it=issItems(),a=it[0];
+ if(!iss.fundM){iss.fund=a?(a.fund||''):'';const e=$i('is_fund');if(e)e.value=iss.fund}
+ if(!iss.userM){iss.user=a?(a.endUser||''):'';const e=$i('is_user');if(e)e.value=iss.user}}
+function issPrint(){if(!issItems().length)return alert('Select at least one item first.');window.print()}
+const issSig=(who,ics)=>who==='issuer'
+ ?{t:ics?'Received from:':'Issued by:',n:issP.name||'',c:ics?'Signature Over Printed Name':'Signature over Printed Name of Supply and/or Property Custodian',p:issP.pos||'',d:issDate(iss.date)}
+ :{t:'Received by:',n:'',c:'Signature over Printed Name of Accountable Person',p:'',d:''};
+const issBlocks=ics=>ics?[issSig('issuer',1),issSig('receiver',1)]:[issSig('receiver',0),issSig('issuer',0)];
+function issPage(ch,p,pages){
+ const ics=iss.t==='ICS',ent=String(stkHead().b||'').toUpperCase(),bl=issBlocks(ics);
+ const cell=(v,c)=>`<td${c?` class="${c}"`:''}>${v}</td>`;
+ const rows=ch.map(r=>{const q=num(r.qty)||1,tot=num(r.unitCost)*q,no=esc(r.propNumber||r.propNo);
+  return ics?`<tr class="r">${cell(q,'c')}${cell(esc(r.uom||'Unit'),'c')}${cell(f2(r.unitCost),'n')}${cell(f2(tot),'n')}${cell(esc(issDesc(r)))}${cell(no)}${cell(esc(r.life||iss.life),'c')}</tr>`
+   :`<tr class="r">${cell(q,'c')}${cell(esc(r.uom||'Unit'),'c')}${cell(esc(issDesc(r)))}${cell(no)}${cell(esc(String(r.dateAcq||'').slice(0,4)),'c')}${cell(f2(tot),'n')}</tr>`}).join('')
+  +Array.from({length:ISS_ROWS-ch.length},()=>`<tr class="r">${'<td></td>'.repeat(ics?7:6)}</tr>`).join('');
+ const head=ics?`<tr><th rowspan="2" style="width:8%">Quantity</th><th rowspan="2" style="width:8%">Unit</th><th colspan="2">Amount</th><th rowspan="2">Description</th><th rowspan="2" style="width:17%">Inventory Item No.</th><th rowspan="2" style="width:9%">Estimated Useful Life</th></tr><tr><th style="width:10%">Unit Cost</th><th style="width:10%">Total Cost</th></tr>`
+  :`<tr><th style="width:8%">Quantity</th><th style="width:8%">Unit</th><th>Description</th><th style="width:22%">Property Number</th><th style="width:9%">Date Acquired</th><th style="width:14%">Amount</th></tr>`;
+ const nm=v=>v?`<div class="nm">${esc(v)}</div>`:'<div class="nm e">&nbsp;</div>';
+ const blk=b=>`<td class="sg"><div class="lb">${b.t}</div>${nm(b.n)}<div class="cp">${b.c}</div>${nm(b.p)}<div class="cp">Position/Office</div>${nm(b.d)}<div class="cp">Date</div></td>`;
+ return`<div class="isspg"><div class="ap">${ics?'Appendix 59':'Appendix 71'}</div><div class="vr"><b>Version.: 0.0</b><b>${esc(issDate(iss.date))}</b></div>
+ <h2>${ics?'INVENTORY CUSTODIAN SLIP':'PROPERTY ACKNOWLEDGMENT RECEIPT'}</h2>
+ <div class="en"><b>Entity Name:</b> <b>${esc(ent)}</b></div>
+ <div class="en2"><span><b>Fund Cluster:</b> <b>${esc(iss.fund)}</b></span><span><b>${ics?'ICS No.:':'PAR No.:'}</b> <b>${esc(iss.no)}</b>${pages>1?` <i style="font-weight:400">(page ${p+1} of ${pages})</i>`:''}</span></div>
+ <table class="it"><thead>${head}</thead><tbody>${rows}</tbody></table>
+ <table class="bx"><tr><td class="eu" style="width:11%">End User:</td><td class="sg">${nm(iss.user)}<div class="cp">Signature over Printed Name${ics?' of Accountable Person':''}</div>${nm(iss.pos)}<div class="cp">Position/Office</div>${nm('')}<div class="cp">Date</div></td></tr></table>
+ <table class="bx bx2"><tr>${blk(bl[0])}${blk(bl[1])}</tr></table></div>`}
+function issForm(){const it=issItems(),pages=Math.max(1,Math.ceil(it.length/ISS_ROWS));let h='';
+ for(let p=0;p<pages;p++)h+=issPage(it.slice(p*ISS_ROWS,(p+1)*ISS_ROWS),p,pages);
+ const e=$i('issout');if(e)e.innerHTML=h}
+async function issXlsx(){
+ const items=issItems();if(!items.length)return alert('Select at least one item first.');
+ try{if(!window.ExcelJS){try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')}catch(e){await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js')}}}catch(e){return alert('Could not load the Excel library (internet required).')}
+ const ics=iss.t==='ICS',W=ics?[9,9,13,13,50,22,13]:[9,9,54,24,13,16],n=W.length,sp=ics?4:3;
+ const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin};
+ const wb=new ExcelJS.Workbook(),pages=Math.ceil(items.length/ISS_ROWS),ent=String(stkHead().b||'').toUpperCase(),bl=issBlocks(ics);
+ for(let p=0;p<pages;p++){
+  const ch=items.slice(p*ISS_ROWS,(p+1)*ISS_ROWS);
+  const ws=wb.addWorksheet(pages>1?'Page '+(p+1):(ics?'ICS':'PAR'),{pageSetup:{orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.4,right:.4,top:.4,bottom:.4,header:.2,footer:.2}}});
+  ws.columns=W.map(w=>({width:w}));
+  const m=(row,c1,c2,val,o={})=>{if(c2>c1)ws.mergeCells(row,c1,row,c2);const c=ws.getCell(row,c1);c.value=val;c.font={name:'Times New Roman',size:o.size||10,bold:!!o.bold,italic:!!o.italic,underline:!!o.u};c.alignment={horizontal:o.h||'left',vertical:'middle',wrapText:true};if(o.border)for(let k=c1;k<=c2;k++)ws.getCell(row,k).border=o.border;return c};
+  let r=1;
+  m(r,1,n,ics?'Appendix 59':'Appendix 71',{h:'right',italic:1,size:11});r++;
+  m(r,1,n,'Version.: 0.0        '+issDate(iss.date),{h:'right',bold:1,size:9});r+=2;
+  m(r,1,n,ics?'INVENTORY CUSTODIAN SLIP':'PROPERTY ACKNOWLEDGMENT RECEIPT',{h:'center',bold:1,size:13});r+=2;
+  m(r,1,n,'Entity Name: '+ent,{bold:1});r++;
+  m(r,1,sp,'Fund Cluster: '+iss.fund,{bold:1});m(r,sp+1,n,(ics?'ICS No.: ':'PAR No.: ')+iss.no+(pages>1?'  (page '+(p+1)+' of '+pages+')':''),{bold:1,h:'right'});r+=2;
+  const H=r;
+  const hc=(row,col,v)=>{const c=ws.getCell(row,col);c.value=v;c.font={name:'Times New Roman',size:10,bold:true};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=box};
+  if(ics){['Quantity','Unit',null,null,'Description','Inventory Item No.','Estimated Useful Life'].forEach((v,i)=>{if(v){hc(H,i+1,v);ws.getCell(H+1,i+1).border=box;ws.mergeCells(H,i+1,H+1,i+1)}});
+   hc(H,3,'Amount');ws.getCell(H,4).border=box;ws.mergeCells(H,3,H,4);hc(H+1,3,'Unit Cost');hc(H+1,4,'Total Cost');r=H+2}
+  else{['Quantity','Unit','Description','Property Number','Date Acquired','Amount'].forEach((v,i)=>hc(H,i+1,v));ws.getRow(H).height=28;r=H+1}
+  for(let i=0;i<ISS_ROWS;i++){const x=ch[i],q=x?(num(x.qty)||1):'',tot=x?num(x.unitCost)*(q||1):'';
+   const vals=!x?Array(n).fill(''):ics?[q,x.uom||'Unit',num(x.unitCost),tot,issDesc(x),x.propNumber||x.propNo||'',x.life||iss.life]:[q,x.uom||'Unit',issDesc(x),x.propNumber||x.propNo||'',String(x.dateAcq||'').slice(0,4),tot];
+   vals.forEach((v,k)=>{const c=ws.getCell(r,k+1);c.value=v;c.font={name:'Times New Roman',size:10};c.border=box;
+    const money_=ics?[2,3]:[5];c.alignment={vertical:'middle',wrapText:true,horizontal:money_.includes(k)?'right':([0,1,6,4].includes(k)&&(ics?[0,1,6].includes(k):[0,1,4].includes(k))?'center':'left')};if(money_.includes(k))c.numFmt='#,##0.00'});
+   ws.getRow(r).height=19;r++}
+  // End user block
+  const e0=r;for(let i=0;i<6;i++)for(let k=1;k<=2;k++)ws.getCell(r+i,k).border=box;ws.mergeCells(r,1,r+5,2);{const c=ws.getCell(r,1);c.value='End User:';c.font={name:'Times New Roman',size:10,bold:true};c.alignment={horizontal:'left',vertical:'top'}}
+  [[iss.user,1],['Signature over Printed Name'+(ics?' of Accountable Person':''),0],[iss.pos,1],['Position/Office',0],['',1],['Date',0]].forEach(([v,b],i)=>{m(r+i,3,n,v,{bold:b,u:b&&i===0,h:'center',size:b?10:9,border:box})});
+  ws.getRow(r).height=24;r+=6;
+  // issued / received block
+  const sgl=(b,c1,c2)=>[[b.t,0,1],[b.n,1,0],[b.c,0,0],[b.p,1,0],['Position/Office',0,0],[b.d,1,0],['Date',0,0]].forEach(([v,bd,left],i)=>m(r+i,c1,c2,v,{bold:i===0||bd,u:bd&&v&&i===1,h:i===0?'left':'center',size:i===0||bd?10:9,border:box}));
+  sgl(bl[0],1,sp);sgl(bl[1],sp+1,n);ws.getRow(r+1).height=28;
+ }
+ const buf=await wb.xlsx.writeBuffer();
+ const name=(ics?'ICS_':'PAR_')+(iss.no||'form').replace(/[^A-Za-z0-9-]+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.xlsx';
+ const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 
 /* ========= DOWNLOAD INVENTORY COUNT FORM AS EXCEL ========= */
 function loadScript(src){return new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>{x.remove();no(new Error('load failed'))};document.head.appendChild(x)})}
