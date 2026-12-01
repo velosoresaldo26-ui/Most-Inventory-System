@@ -169,6 +169,9 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 .isspg td.sg{text-align:center;vertical-align:top;padding:4px 8px}.isspg td.sg .lb{text-align:left;font-weight:700;margin-bottom:6px}
 .isspg .nm{font-weight:700;text-decoration:underline;min-height:15px;margin-top:10px}.isspg .nm.e{text-decoration:none}.isspg .nm:first-of-type{margin-top:12px}.isspg .cp{font-size:9.5px;margin-bottom:2px}
 @media print{.isspg{border:0;box-shadow:none;margin:0;padding:0;max-width:none}#issout .isspg:last-child{break-after:auto}}
+
+.is_msg{font-size:12.5px;font-weight:600}
+.tw tr.on td{background:#eaf6ef}
 </style>
 </head>
 <body>
@@ -2698,13 +2701,15 @@ const issPool=()=>[...S.region,...S.lab].filter(r=>cls(r)===(iss.t==='PPE'?'PPE'
 const issItems=()=>issPool().filter(r=>iss.sel.has(r.id));
 function issShown(){const q=iss.q.trim().toLowerCase();return issPool().filter(r=>(!iss.sec||r.section===iss.sec)&&(!iss.pc||pcOf(r)===iss.pc)&&(!q||[r.propNumber,r.propNo,r.description,r.article,r.endUser,r.serial,r.accountable].join(' ').toLowerCase().includes(q)))}
 const $i=id=>document.getElementById(id);
-function issTab(t){iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;vIss()}
+function issTab(t){if(t==='REC'){iss.t='REC';return vIssRec()}iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;vIss()}
+const issSeg=()=>`<div class="seg"><button class="${iss.t==='PPE'?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${iss.t==='ICS'?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button><button class="${iss.t==='REC'?'on':''}" onclick="issTab('REC')">📒 Records</button></div>`;
 function vIss(){
+ if(iss.t==='REC')return vIssRec();
  const pool=issPool(),ics=iss.t==='ICS';
  const secs=[...new Set(pool.map(r=>r.section).filter(Boolean))].sort(),pcl=[...new Set(pool.map(pcOf).filter(Boolean))].sort();
  main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>
-  <div class="seg"><button class="${!ics?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${ics?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button></div><span class="sp"></span>
-  <button class="b" onclick="issXlsx()">⬇ Download Excel</button><button class="b p" onclick="issPrint()">🖨 Print</button></div>
+  ${issSeg()}<span class="sp"></span><span id="is_msg" class="is_msg"></span>
+  ${isAdmin()?'<button class="b" onclick="issSaveBtn()">💾 Save to record</button>':''}<button class="b" onclick="issXlsx()">⬇ Download Excel</button><button class="b p" onclick="issPrint()">🖨 Print</button></div>
   <div class="bar"><input id="is_q" placeholder="🔍 Search property no., description, end user…" value="${esc(iss.q)}" oninput="iss.q=this.value;issList()">
   <select onchange="iss.sec=this.value;issList()" title="Division/Section"><option value="">All sections</option>${secs.map(x=>`<option ${x===iss.sec?'selected':''}>${esc(x)}</option>`).join('')}</select>
   ${pcSel(pcl,iss.pc,"iss.pc=this.value;issList()")}
@@ -2719,7 +2724,7 @@ function vIss(){
   <div><label>${ics?'Received from':'Issued by'} – Position</label><input value="${esc(issP.pos||'')}" placeholder="e.g. SUPPLY OFFICER" oninput="issP.pos=this.value;issSave();issForm()"></div>
   <div><label>Date</label><input type="date" value="${esc(iss.date)}" oninput="iss.date=this.value;issForm()"></div>
   ${ics?`<div><label>Estimated Useful Life (default)</label><input value="${esc(iss.life)}" oninput="iss.life=this.value;issForm()"></div>`:''}
-  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items. The “issued by” name is remembered on this device.</small></div>
+  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items. The “issued by” name is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
   <div id="issout"></div>`;
  issList();issForm();
 }
@@ -2732,7 +2737,34 @@ function issAllShown(){issShown().forEach(r=>iss.sel.add(r.id));issAuto();issLis
 function issAuto(){const it=issItems(),a=it[0];
  if(!iss.fundM){iss.fund=a?(a.fund||''):'';const e=$i('is_fund');if(e)e.value=iss.fund}
  if(!iss.userM){iss.user=a?(a.endUser||''):'';const e=$i('is_user');if(e)e.value=iss.user}}
-function issPrint(){if(!issItems().length)return alert('Select at least one item first.');window.print()}
+function issMsg(t,bad){const e=$i('is_msg');if(e){e.textContent=t;e.style.color=bad?'var(--bad)':'var(--pri)'}}
+async function issRecord(){
+ const ics=iss.t==='ICS',it=issItems();
+ if(!isAdmin())return{skip:1};
+ if(!iss.no.trim())return{error:'Walang '+(ics?'ICS':'PAR')+' No.'};
+ const body={action:'issuance.save',doc:{type:ics?'ICS':'PAR',no:iss.no.trim(),fund:iss.fund,date:iss.date,user:iss.user,pos:iss.pos,issuer:issP.name||'',issuerPos:issP.pos||''},
+  items:it.map(r=>{const q=num(r.qty)||1;return{propNumber:r.propNumber||r.propNo||'',description:issDesc(r),qty:q,unitCost:num(r.unitCost),total:num(r.unitCost)*q,dateAcq:String(r.dateAcq||'').slice(0,10)}})};
+ let j;try{j=await api(body)}catch(e){return{error:'Cannot reach the server: '+e.message}}
+ if(j.exists){
+  if(!confirm((ics?'ICS':'PAR')+' No. '+iss.no.trim()+' is already in the Records ('+j.count+' item(s), Fund Cluster: '+(j.fund||'-')+', End User: '+(j.user||'-')+').\n\nReplace it with this form?'))return{cancel:1};
+  body.overwrite=true;try{j=await api(body)}catch(e){return{error:e.message}}}
+ if(j.error)return{error:/unknown action/i.test(j.error)?'The server (Code.gs) has not been updated yet — paste the new Code.gs and deploy a New version.':j.error};
+ return{ok:1,n:j.saved,replaced:j.replaced}}
+async function issSaveBtn(){
+ if(!issItems().length)return alert('Select at least one item first.');
+ issMsg('Saving…');const r=await issRecord();
+ if(r.cancel)return issMsg('');
+ if(r.error)return issMsg('✖ '+r.error,1);
+ issMsg('✔ Saved to Records ('+r.n+' item'+(r.n>1?'s':'')+')'+(r.replaced?' — replaced the earlier one':''))}
+async function issPrint(){
+ if(!issItems().length)return alert('Select at least one item first.');
+ if(isAdmin()){
+  if(!iss.no.trim()){if(!confirm('The '+(iss.t==='ICS'?'ICS':'PAR')+' No. is empty, so this form will NOT be saved to the Records. Print anyway?'))return}
+  else{issMsg('Saving…');const r=await issRecord();
+   if(r.cancel)return issMsg('');
+   if(r.error){issMsg('✖ '+r.error,1);if(!confirm('Could not save to Records: '+r.error+'\n\nPrint anyway?'))return}
+   else issMsg('✔ Saved to Records')}}
+ window.print()}
 const issSig=(who,ics)=>who==='issuer'
  ?{t:ics?'Received from:':'Issued by:',n:issP.name||'',c:ics?'Signature Over Printed Name':'Signature over Printed Name of Supply and/or Property Custodian',p:issP.pos||'',d:issDate(iss.date)}
  :{t:'Received by:',n:'',c:'Signature over Printed Name of Accountable Person',p:'',d:''};
@@ -2758,8 +2790,58 @@ function issPage(ch,p,pages){
 function issForm(){const it=issItems(),pages=Math.max(1,Math.ceil(it.length/ISS_ROWS));let h='';
  for(let p=0;p<pages;p++)h+=issPage(it.slice(p*ISS_ROWS,(p+1)*ISS_ROWS),p,pages);
  const e=$i('issout');if(e)e.innerHTML=h}
+/* ---- Issuance Records (from the "Issuance Records" sheet) ---- */
+const issR={rows:null,fund:'',type:'',q:''};
+function issDocs(){const m=new Map();
+ (issR.rows||[]).forEach(r=>{const k=r['Type']+'|'+r['Document No.'];let d=m.get(k);
+  if(!d){d={type:r['Type'],no:String(r['Document No.']),fund:String(r['Fund Cluster']||''),date:String(r['Date']||''),user:String(r['End User']||''),pos:String(r['End User Position']||''),by:String(r['Recorded By']||''),items:[],total:0};m.set(k,d)}
+  d.items.push(r);d.total+=num(r['Total Cost'])});
+ return[...m.values()].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||a.no.localeCompare(b.no))}
+async function vIssRec(){
+ main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>${issSeg()}</div><div class="empty">Loading records…</div></div>`;
+ let j;try{j=await api({action:'issuance.list'})}catch(e){j={error:'Cannot reach the server: '+e.message}}
+ if(j.error){main.innerHTML=`<div class="card"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>${issSeg()}</div><p style="color:var(--bad)">${esc(/unknown action/i.test(j.error)?'The server (Code.gs) has not been updated yet — paste the new Code.gs in Apps Script and deploy a New version.':j.error)}</p></div>`;return}
+ issR.rows=j.rows||[];issRecDraw()}
+function issRecDraw(){
+ const docs=issDocs(),funds=[...new Set(docs.map(d=>d.fund))].sort();
+ const by={};docs.forEach(d=>{const f=d.fund||'(no Fund Cluster)';const x=by[f]||(by[f]={PAR:0,ICS:0,items:0,total:0});x[d.type]++;x.items+=d.items.length;x.total+=d.total});
+ issR.fl=Object.keys(by).sort();
+ const q=issR.q.trim().toLowerCase();
+ const shown=docs.filter(d=>(!issR.fund||(d.fund||'(no Fund Cluster)')===issR.fund)&&(!issR.type||d.type===issR.type)&&(!q||(d.no+' '+d.user+' '+d.fund+' '+d.items.map(i=>i['Property Number']+' '+i['Description']).join(' ')).toLowerCase().includes(q)));
+ issR.sh=shown;
+ const g=Object.values(by).reduce((a,x)=>({PAR:a.PAR+x.PAR,ICS:a.ICS+x.ICS,items:a.items+x.items,total:a.total+x.total}),{PAR:0,ICS:0,items:0,total:0});
+ main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>${issSeg()}<span class="sp"></span><small style="color:var(--mute)">Saved in the “Issuance Records” sheet of your Google Sheet</small></div>
+  <h3 style="margin:6px 0">Per Fund Cluster</h3>
+  <div class="tw"><table><thead><tr><th>Fund Cluster</th><th class="n">PAR</th><th class="n">ICS</th><th class="n">Items</th><th class="n">Total Amount</th></tr></thead><tbody>
+  ${issR.fl.map((f,i)=>{const x=by[f];return`<tr style="cursor:pointer" class="${issR.fund===f?'on':''}" onclick="issPickFund(${i})"><td><b>${esc(f)}</b></td><td class="n">${x.PAR}</td><td class="n">${x.ICS}</td><td class="n">${x.items}</td><td class="n">${money(x.total)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No records yet. Print or save a PAR / ICS and it will appear here.</td></tr>'}
+  ${docs.length?`<tr><td><b>TOTAL</b></td><td class="n"><b>${g.PAR}</b></td><td class="n"><b>${g.ICS}</b></td><td class="n"><b>${g.items}</b></td><td class="n"><b>${money(g.total)}</b></td></tr>`:''}
+  </tbody></table></div><small style="color:var(--mute)">Click a Fund Cluster to filter the list below.</small></div>
+  <div class="card noprint"><div class="bar"><input id="ir_q" placeholder="🔍 Search no., end user, property no…" value="${esc(issR.q)}" oninput="issR.q=this.value;issRecDraw();const e=document.getElementById('ir_q');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
+  <select onchange="issR.fund=this.value;issRecDraw()"><option value="">All Fund Clusters</option>${[...new Set(Object.keys(by))].sort().map(f=>`<option ${f===issR.fund?'selected':''}>${esc(f)}</option>`).join('')}</select>
+  <select onchange="issR.type=this.value;issRecDraw()"><option value="">PAR + ICS</option><option value="PAR" ${issR.type==='PAR'?'selected':''}>PAR only</option><option value="ICS" ${issR.type==='ICS'?'selected':''}>ICS only</option></select>
+  <b style="margin-left:6px">${shown.length} document(s)</b></div>
+  <div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>No.</th><th>Fund Cluster</th><th>End User</th><th class="n">Items</th><th class="n">Total</th><th>Saved by</th><th></th></tr></thead><tbody>
+  ${shown.map((d,i)=>{const k=i;return`<tr><td>${esc(d.date)}</td><td><span class="tag ${d.type==='PAR'?'PPE':'ICS'}">${d.type}</span></td><td>${esc(d.no)}</td><td>${esc(d.fund)}</td><td>${esc(d.user)}</td><td class="n">${d.items.length}</td><td class="n">${money(d.total)}</td><td>${esc(d.by)}</td>
+   <td style="white-space:nowrap"><button class="b" onclick="issReprint(${k})">🖨 Reprint</button>${isAdmin()?` <button class="b d" onclick="issDel(${k})">🗑</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No documents</td></tr>'}
+  </tbody></table></div></div>`}
+function issPickFund(i){const f=issR.fl[i];issR.fund=issR.fund===f?'':f;issRecDraw()}
+function issReprint(i){
+ const d=issR.sh[i];if(!d)return;const type=d.type;
+ const all=[...S.region,...S.lab],miss=[];
+ iss.t=type==='ICS'?'ICS':'PPE';iss.sel=new Set();iss.q='';iss.sec='';iss.pc='';
+ d.items.forEach(i=>{const pn=String(i['Property Number']);const r=all.find(x=>String(x.propNumber||x.propNo)===pn);if(r)iss.sel.add(r.id);else miss.push(pn)});
+ iss.no=d.no;iss.fund=d.fund;iss.fundM=1;iss.user=d.user;iss.userM=1;iss.pos=d.pos;iss.date=d.date||iss.date;
+ const first=d.items[0]||{};if(first['Issued By']&&!issP.name){issP.name=first['Issued By'];issP.pos=first['Issued By Position']||'';issSave()}
+ vIss();
+ if(miss.length)alert('These item(s) are no longer in the inventory (or are no longer '+(type==='ICS'?'ICS':'PPE')+') and were left out:\n'+miss.join(', '))}
+async function issDel(i){
+ const d=issR.sh[i];if(!d)return;const type=d.type,no=d.no;
+ if(!confirm('Delete the record of '+type+' No. '+no+'? (The items in the inventory are not affected.)'))return;
+ const j=await api({action:'issuance.delete',type,no});if(j.error)return alert(j.error);
+ issR.rows=issR.rows.filter(r=>!(r['Type']===type&&String(r['Document No.'])===no));issRecDraw()}
 async function issXlsx(){
  const items=issItems();if(!items.length)return alert('Select at least one item first.');
+ if(isAdmin()&&iss.no.trim()){issMsg('Saving…');const r=await issRecord();if(r.cancel)return issMsg('');if(r.error)issMsg('✖ '+r.error,1);else issMsg('✔ Saved to Records')}
  try{if(!window.ExcelJS){try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')}catch(e){await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js')}}}catch(e){return alert('Could not load the Excel library (internet required).')}
  const ics=iss.t==='ICS',W=ics?[9,9,13,13,50,22,13]:[9,9,54,24,13,16],n=W.length,sp=ics?4:3;
  const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin};
