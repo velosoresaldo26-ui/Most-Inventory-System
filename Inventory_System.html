@@ -2717,14 +2717,14 @@ function vIss(){
   <div class="tw" style="max-height:36vh"><table><thead><tr><th></th><th>Property Number</th><th>Description</th><th>End User</th><th>Section</th><th class="n">Unit Cost</th></tr></thead><tbody id="is_b"></tbody></table></div></div>
   <div class="card noprint"><b>Form details</b><div class="fg" style="margin-top:8px">
   <div><label>${ics?'ICS No.':'PAR No.'}</label><input id="is_no" value="${esc(iss.no)}" placeholder="${ics?'ICS-MOST020916-0255-01':'PAR-MOST131409-0049-01'}" oninput="iss.no=this.value;issForm()"></div>
-  <div><label>Fund Cluster</label><input id="is_fund" value="${esc(iss.fund)}" placeholder="e.g. 2026-AST-CO" oninput="iss.fund=this.value;iss.fundM=this.value?1:0;issForm()"></div>
+  <div><label>Fund Cluster</label><select id="is_fund" onchange="issFundSel(this)">${issFundOpts()}</select></div>
   <div><label>End User (name)</label><input id="is_user" value="${esc(iss.user)}" oninput="iss.user=this.value;iss.userM=this.value?1:0;issForm()"></div>
   <div><label>End User – Position/Office</label><input value="${esc(iss.pos)}" oninput="iss.pos=this.value;issForm()"></div>
   <div><label>${ics?'Received from':'Issued by'} (name)</label><input value="${esc(issP.name||'')}" oninput="issP.name=this.value;issSave();issForm()"></div>
   <div><label>${ics?'Received from':'Issued by'} – Position</label><input value="${esc(issP.pos||'')}" placeholder="e.g. SUPPLY OFFICER" oninput="issP.pos=this.value;issSave();issForm()"></div>
   <div><label>Date</label><input type="date" value="${esc(iss.date)}" oninput="iss.date=this.value;issForm()"></div>
   ${ics?`<div><label>Estimated Useful Life (default)</label><input value="${esc(iss.life)}" oninput="iss.life=this.value;issForm()"></div>`:''}
-  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items. The “issued by” name is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
+  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items (you can change them). Add or edit Fund Clusters in the dropdown (＋ Add new) or in <b>Master Data</b>. The “issued by” name is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
   <div id="issout"></div>`;
  issList();issForm();
 }
@@ -2734,8 +2734,17 @@ function issList(){const rows=issShown();
 function issCount(){const e=$i('is_n');if(e)e.textContent=iss.sel.size+' selected • '+issShown().length+' shown'}
 function issTog(id,on){on?iss.sel.add(id):iss.sel.delete(id);issAuto();issList();issForm()}
 function issAllShown(){issShown().forEach(r=>iss.sel.add(r.id));issAuto();issList();issForm()}
+function issFundOpts(){
+ const l=[...new Set([...(S.master.fund||[]),iss.fund].filter(Boolean))];
+ return'<option value="">— Select Fund Cluster —</option>'+l.map(f=>`<option value="${esc(f)}" ${f===iss.fund?'selected':''}>${esc(f)}</option>`).join('')+(isAdmin()?'<option value="__new">＋ Add new Fund Cluster…</option>':'')}
+function issFundSel(el){
+ if(el.value==='__new'){
+  const n=(prompt('New Fund Cluster (e.g. 2026-AST-CO):')||'').trim();
+  if(n){const ex=S.master.fund.find(x=>x.toLowerCase()===n.toLowerCase());iss.fund=ex||n;if(!ex){S.master.fund.push(n);save()}}
+  el.innerHTML=issFundOpts();el.value=iss.fund;iss.fundM=iss.fund?1:0;issForm();return}
+ iss.fund=el.value;iss.fundM=el.value?1:0;issForm()}
 function issAuto(){const it=issItems(),a=it[0];
- if(!iss.fundM){iss.fund=a?(a.fund||''):'';const e=$i('is_fund');if(e)e.value=iss.fund}
+ if(!iss.fundM){iss.fund=a?(a.fund||''):'';const e=$i('is_fund');if(e){e.innerHTML=issFundOpts();e.value=iss.fund}}
  if(!iss.userM){iss.user=a?(a.endUser||''):'';const e=$i('is_user');if(e)e.value=iss.user}}
 function issMsg(t,bad){const e=$i('is_msg');if(e){e.textContent=t;e.style.color=bad?'var(--bad)':'var(--pri)'}}
 async function issRecord(){
