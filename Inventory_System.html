@@ -2718,15 +2718,16 @@ function vIss(){
   <div class="card noprint"><b>Form details</b><div class="fg" style="margin-top:8px">
   <div><label>${ics?'ICS No.':'PAR No.'}</label><input id="is_no" value="${esc(iss.no)}" placeholder="${ics?'ICS-MOST020916-0255-01':'PAR-MOST131409-0049-01'}" oninput="iss.no=this.value;issForm()"></div>
   <div><label>Fund Cluster</label><select id="is_fund" onchange="issFundSel(this)">${issFundOpts()}</select></div>
-  <div><label>End User (name)</label><input id="is_user" value="${esc(iss.user)}" oninput="iss.user=this.value;iss.userM=this.value?1:0;issForm()"></div>
-  <div><label>End User – Position/Office</label><input value="${esc(iss.pos)}" oninput="iss.pos=this.value;issForm()"></div>
-  <div><label>${ics?'Received from':'Issued by'} (name)</label><input value="${esc(issP.name||'')}" oninput="issP.name=this.value;issSave();issForm()"></div>
-  <div><label>${ics?'Received from':'Issued by'} – Position</label><input value="${esc(issP.pos||'')}" placeholder="e.g. SUPPLY OFFICER" oninput="issP.pos=this.value;issSave();issForm()"></div>
+  <div><label>End User (name)</label><input id="is_user" list="dl_isn" autocomplete="off" placeholder="Pick or type" value="${esc(iss.user)}" oninput="iss.user=this.value;iss.userM=this.value?1:0;issForm()" onchange="issRem('names',this.value)"></div>
+  <div><label>End User – Position/Office</label><input list="dl_isp" autocomplete="off" placeholder="Pick or type" value="${esc(iss.pos)}" oninput="iss.pos=this.value;issForm()" onchange="issRem('poss',this.value)"></div>
+  <div><label>${ics?'Received from':'Issued by'} (name)</label><input list="dl_isn" autocomplete="off" placeholder="Pick or type" value="${esc(issP.name||'')}" oninput="issP.name=this.value;issSave();issForm()" onchange="issRem('names',this.value)"></div>
+  <div><label>${ics?'Received from':'Issued by'} – Position</label><input list="dl_isp" autocomplete="off" value="${esc(issP.pos||'')}" placeholder="e.g. SUPPLY OFFICER" oninput="issP.pos=this.value;issSave();issForm()" onchange="issRem('poss',this.value)"></div>
+  <datalist id="dl_isn"></datalist><datalist id="dl_isp"></datalist>
   <div><label>Date</label><input type="date" value="${esc(iss.date)}" oninput="iss.date=this.value;issForm()"></div>
   ${ics?`<div><label>Estimated Useful Life (default)</label><input value="${esc(iss.life)}" oninput="iss.life=this.value;issForm()"></div>`:''}
-  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items (you can change them). Add or edit Fund Clusters in the dropdown (＋ Add new) or in <b>Master Data</b>. The “issued by” name is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
+  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items (you can change them). Add or edit Fund Clusters in the dropdown (＋ Add new) or in <b>Master Data</b>. Names and positions: pick from the list or type your own — what you type is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
   <div id="issout"></div>`;
- issList();issForm();
+ issList();issForm();issLists();
 }
 function issList(){const rows=issShown();
  $i('is_b').innerHTML=rows.slice(0,500).map(r=>`<tr class="${iss.sel.has(r.id)?'on':''}"><td><input type="checkbox" style="width:auto" ${iss.sel.has(r.id)?'checked':''} onchange="issTog('${esc(r.id)}',this.checked)"></td><td>${esc(r.propNumber||r.propNo)}</td><td>${esc(issDesc(r))}</td><td>${esc(r.endUser)}</td><td>${esc(r.section)}</td><td class="n">${money(r.unitCost)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No items</td></tr>';
@@ -2774,6 +2775,12 @@ async function issPrint(){
    if(r.error){issMsg('✖ '+r.error,1);if(!confirm('Could not save to Records: '+r.error+'\n\nPrint anyway?'))return}
    else issMsg('✔ Saved to Records')}}
  window.print()}
+function issRem(k,v){v=String(v||'').trim();if(!v)return;const a=issP[k]=issP[k]||[];if(!a.some(x=>x.toLowerCase()===v.toLowerCase())){a.unshift(v);if(a.length>80)a.length=80;issSave()}issLists()}
+function issLists(){
+ const nm=new Set([...(issP.names||[]),...(S.master.permanent||[]),...(S.master.cos||[]),...[...S.region,...S.lab].flatMap(r=>[r.endUser,r.accountable])].map(x=>String(x||'').trim()).filter(Boolean));
+ const ps=new Set([...(issP.poss||[]),issP.pos||''].map(x=>String(x).trim()).filter(Boolean));
+ const o=a=>[...a].sort((x,y)=>x.localeCompare(y)).map(x=>`<option value="${esc(x)}">`).join('');
+ const a=$i('dl_isn'),b=$i('dl_isp');if(a)a.innerHTML=o(nm);if(b)b.innerHTML=o(ps)}
 const issSig=(who,ics)=>who==='issuer'
  ?{t:ics?'Received from:':'Issued by:',n:issP.name||'',c:ics?'Signature Over Printed Name':'Signature over Printed Name of Supply and/or Property Custodian',p:issP.pos||'',d:issDate(iss.date)}
  :{t:'Received by:',n:'',c:'Signature over Printed Name of Accountable Person',p:'',d:''};
