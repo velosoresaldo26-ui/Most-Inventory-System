@@ -2552,9 +2552,10 @@ pie:_p('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z
 bulb:_p('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')};
 const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',iss:'iss',stk:'stk',master:'master',users:'users',acct:'acct'};
 const isAdmin=()=>cfg.role==='admin';
+const canEdit=()=>isAdmin()||!!cfg.edit;
 const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],['master','Master Data'],...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
 function renderNav(){nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
- `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':'Staff – view only'})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
+ `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':(cfg.edit?'Staff – can add/update':'Staff – view only')})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
 function go(t){tab=t;render()}
 function render(){document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,iss:vIss,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
 
@@ -2597,7 +2598,7 @@ function vList(m){
   <select onchange="filt.${m}.cond=this.value;listBody('${m}')" title="Condition">${opt(S.master.condition,f.cond)}</select>
   ${pcSel(pcs(m),f.pc,`filt.${m}.pc=this.value;listBody('${m}')`)}
   <select onchange="filt.${m}.cls=this.value;listBody('${m}')" title="Class (PPE / ICS)"><option value="">All classes</option><option value="PPE" ${f.cls==='PPE'?'selected':''}>PPE (₱50,000 up)</option><option value="ICS" ${f.cls==='ICS'?'selected':''}>ICS (below ₱50,000)</option></select>
-  ${isAdmin()?`<button class="b p" onclick="edit('${m}')">＋ Add Item</button>`:''}</div>
+  ${canEdit()?`<button class="b p" onclick="edit('${m}')">＋ Add Item</button>`:''}</div>
   <div class="tw"><table><thead><tr>${cols.map(k=>`<th class="${['unitCost','qty','total','physical'].includes(k)?'n':''}">${k==='cls'?'Class':fld(m,k).l}</th>`).join('')}<th></th></tr></thead><tbody id="lb_${m}"></tbody></table></div></div>`;
  listBody(m);
 }
@@ -2609,7 +2610,7 @@ function listBody(m){
   if(k==='cls'){const c=cls(r);return`<td>${c?`<span class="tag ${c}">${c}</span>`:''}</td>`}
   if(k==='condition'&&v)return`<td><span class="tag ${esc(String(v).split(' ')[0])}">${esc(v)}</span></td>`;
   if(k==='description')return`<td title="${esc(v)}" style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(v)}</td>`;
-  return`<td>${esc(v)}</td>`}).join('')}<td>${isAdmin()?`<button class="b" onclick="edit('${m}','${r.id}')">✏️</button> <button class="b" onclick="dup('${m}','${r.id}')" title="Duplicate">⧉</button> <button class="b d" onclick="del('${m}','${r.id}')">🗑</button>`:''}</td></tr>`).join('')
+  return`<td>${esc(v)}</td>`}).join('')}<td>${canEdit()?`<button class="b" onclick="edit('${m}','${r.id}')">✏️</button> <button class="b" onclick="dup('${m}','${r.id}')" title="Duplicate">⧉</button>${isAdmin()?` <button class="b d" onclick="del('${m}','${r.id}')">🗑</button>`:''}`:''}</td></tr>`).join('')
   :`<tr><td colspan="${cols.length+1}" class="empty">No items yet.</td></tr>`;
 }
 
@@ -2627,7 +2628,7 @@ function nextPropNo(dateAcq,skipId){
  return out}
 function autoPn(){const f=fm.elements;f.propNumber.value=nextPropNo(f.dateAcq?f.dateAcq.value:'',fm.dataset.id)}
 function edit(m,id){
- if(!isAdmin())return;
+ if(!canEdit())return;
  const r=id?S[m].find(x=>x.id===id):{};
  const dl=MASTER_DEFS.map(([k])=>`<datalist id="dl_${k}">${S.master[k].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('');
  mb.innerHTML=`<h3>${id?'Edit':'New'} ${MODS[m].name}</h3>${dl}<form id="fm" data-id="${id||''}" onsubmit="return saveRec(event,'${m}','${id||''}')"><div class="fg">`+
@@ -2643,7 +2644,7 @@ function edit(m,id){
 function calcT(){const f=fm.elements;document.getElementById('f_total').value=money(num(f.unitCost.value)*num(f.qty.value));document.getElementById('f_cls').value=cls({unitCost:f.unitCost.value})||'—'}
 function closeM(){modal.classList.remove('show')}
 function saveRec(e,m,id){
- e.preventDefault();if(!isAdmin())return false;const d={};
+ e.preventDefault();if(!canEdit())return false;const d={};
  MODS[m].fields.forEach(f=>{if(f.t!=='calc')d[f.k]=fm.elements[f.k].value.trim()});
  d.total=num(d.unitCost)*num(d.qty);
  if(!id&&!d.propNumber)d.propNumber=nextPropNo(d.dateAcq);
@@ -2653,7 +2654,7 @@ function saveRec(e,m,id){
   if(d[f]&&!S.master[k].includes(d[f]))S.master[k].push(d[f])});
  save();closeM();render();return false;
 }
-function dup(m,id){if(!isAdmin())return;const r={...S[m].find(x=>x.id===id),id:'i'+(S.seq++)+Date.now().toString(36)};S[m].push(r);save();render()}
+function dup(m,id){if(!canEdit())return;const r={...S[m].find(x=>x.id===id),id:'i'+(S.seq++)+Date.now().toString(36)};S[m].push(r);save();render()}
 function del(m,id){if(isAdmin()&&confirm('Delete this item?')){S[m]=S[m].filter(x=>x.id!==id);save();render()}}
 
 /* ========= INVENTORY COUNT FORM ========= */
@@ -2709,7 +2710,7 @@ function vIss(){
  const secs=[...new Set(pool.map(r=>r.section).filter(Boolean))].sort(),pcl=[...new Set(pool.map(pcOf).filter(Boolean))].sort();
  main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>
   ${issSeg()}<span class="sp"></span><span id="is_msg" class="is_msg"></span>
-  ${isAdmin()?'<button class="b" onclick="issSaveBtn()">💾 Save to record</button>':''}<button class="b" onclick="issXlsx()">⬇ Download Excel</button><button class="b p" onclick="issPrint()">🖨 Print</button></div>
+  ${canEdit()?'<button class="b" onclick="issSaveBtn()">💾 Save to record</button>':''}<button class="b" onclick="issXlsx()">⬇ Download Excel</button><button class="b p" onclick="issPrint()">🖨 Print</button></div>
   <div class="bar"><input id="is_q" placeholder="🔍 Search property no., description, end user…" value="${esc(iss.q)}" oninput="iss.q=this.value;issList()">
   <select onchange="iss.sec=this.value;issList()" title="Division/Section"><option value="">All sections</option>${secs.map(x=>`<option ${x===iss.sec?'selected':''}>${esc(x)}</option>`).join('')}</select>
   ${pcSel(pcl,iss.pc,"iss.pc=this.value;issList()")}
@@ -2725,7 +2726,7 @@ function vIss(){
   <datalist id="dl_isn"></datalist><datalist id="dl_isp"></datalist>
   <div><label>Date</label><input type="date" value="${esc(iss.date)}" oninput="iss.date=this.value;issForm()"></div>
   ${ics?`<div><label>Estimated Useful Life (default)</label><input value="${esc(iss.life)}" oninput="iss.life=this.value;issForm()"></div>`:''}
-  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items (you can change them). Add or edit Fund Clusters in the dropdown (＋ Add new) or in <b>Master Data</b>. Names and positions: pick from the list or type your own — what you type is remembered on this device. ${isAdmin()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'Staff can print but cannot save records.'}</small></div>
+  </div><small style="color:var(--mute)">Check the items to issue (max ${ISS_ROWS} per page; more pages are added automatically). End User and Fund Cluster are filled from the selected items (you can change them). Add or edit Fund Clusters in the dropdown (＋ Add new) or in <b>Master Data</b>. Names and positions: pick from the list or type your own — what you type is remembered on this device. ${canEdit()?'Print / Download Excel also saves the form to the <b>Records</b> (needs a '+(ics?'ICS':'PAR')+' No.).':'You can print, but only users with edit access can save records.'}</small></div>
   <div id="issout"></div>`;
  issList();issForm();issLists();
 }
@@ -2737,7 +2738,7 @@ function issTog(id,on){on?iss.sel.add(id):iss.sel.delete(id);issAuto();issList()
 function issAllShown(){issShown().forEach(r=>iss.sel.add(r.id));issAuto();issList();issForm()}
 function issFundOpts(){
  const l=[...new Set([...(S.master.fund||[]),iss.fund].filter(Boolean))];
- return'<option value="">— Select Fund Cluster —</option>'+l.map(f=>`<option value="${esc(f)}" ${f===iss.fund?'selected':''}>${esc(f)}</option>`).join('')+(isAdmin()?'<option value="__new">＋ Add new Fund Cluster…</option>':'')}
+ return'<option value="">— Select Fund Cluster —</option>'+l.map(f=>`<option value="${esc(f)}" ${f===iss.fund?'selected':''}>${esc(f)}</option>`).join('')+(canEdit()?'<option value="__new">＋ Add new Fund Cluster…</option>':'')}
 function issFundSel(el){
  if(el.value==='__new'){
   const n=(prompt('New Fund Cluster (e.g. 2026-AST-CO):')||'').trim();
@@ -2750,7 +2751,7 @@ function issAuto(){const it=issItems(),a=it[0];
 function issMsg(t,bad){const e=$i('is_msg');if(e){e.textContent=t;e.style.color=bad?'var(--bad)':'var(--pri)'}}
 async function issRecord(){
  const ics=iss.t==='ICS',it=issItems();
- if(!isAdmin())return{skip:1};
+ if(!canEdit())return{skip:1};
  if(!iss.no.trim())return{error:'Walang '+(ics?'ICS':'PAR')+' No.'};
  const body={action:'issuance.save',doc:{type:ics?'ICS':'PAR',no:iss.no.trim(),fund:iss.fund,date:iss.date,user:iss.user,pos:iss.pos,issuer:issP.name||'',issuerPos:issP.pos||''},
   items:it.map(r=>{const q=num(r.qty)||1;return{propNumber:r.propNumber||r.propNo||'',description:issDesc(r),qty:q,unitCost:num(r.unitCost),total:num(r.unitCost)*q,dateAcq:String(r.dateAcq||'').slice(0,10)}})};
@@ -2768,7 +2769,7 @@ async function issSaveBtn(){
  issMsg('✔ Saved to Records ('+r.n+' item'+(r.n>1?'s':'')+')'+(r.replaced?' — replaced the earlier one':''))}
 async function issPrint(){
  if(!issItems().length)return alert('Select at least one item first.');
- if(isAdmin()){
+ if(canEdit()){
   if(!iss.no.trim()){if(!confirm('The '+(iss.t==='ICS'?'ICS':'PAR')+' No. is empty, so this form will NOT be saved to the Records. Print anyway?'))return}
   else{issMsg('Saving…');const r=await issRecord();
    if(r.cancel)return issMsg('');
@@ -2857,7 +2858,7 @@ async function issDel(i){
  issR.rows=issR.rows.filter(r=>!(r['Type']===type&&String(r['Document No.'])===no));issRecDraw()}
 async function issXlsx(){
  const items=issItems();if(!items.length)return alert('Select at least one item first.');
- if(isAdmin()&&iss.no.trim()){issMsg('Saving…');const r=await issRecord();if(r.cancel)return issMsg('');if(r.error)issMsg('✖ '+r.error,1);else issMsg('✔ Saved to Records')}
+ if(canEdit()&&iss.no.trim()){issMsg('Saving…');const r=await issRecord();if(r.cancel)return issMsg('');if(r.error)issMsg('✖ '+r.error,1);else issMsg('✔ Saved to Records')}
  try{if(!window.ExcelJS){try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js')}catch(e){await loadScript('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js')}}}catch(e){return alert('Could not load the Excel library (internet required).')}
  const ics=iss.t==='ICS',W=ics?[9,9,13,13,50,22,13]:[9,9,54,24,13,16],n=W.length,sp=ics?4:3;
  const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin};
@@ -3023,11 +3024,11 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('prints
 
 /* ========= MASTER DATA ========= */
 function vMaster(){
- main.innerHTML=`<div class="card"><div class="bar"><h2 style="margin:0">Master Data (Dropdown Lists)</h2><span class="sp"></span>${isAdmin()?`<button class="b p" onclick="saveMaster()">💾 Save</button>`:''}</div>
+ main.innerHTML=`<div class="card"><div class="bar"><h2 style="margin:0">Master Data (Dropdown Lists)</h2><span class="sp"></span>${canEdit()?`<button class="b p" onclick="saveMaster()">💾 Save</button>`:''}</div>
  <p style="color:var(--mute);margin-top:0">One value per line. These appear as dropdown suggestions in the forms.</p>
- <div class="ml">${MASTER_DEFS.map(([k,l])=>`<div><label>${l}</label><textarea id="m_${k}" ${isAdmin()?'':'readonly'}>${esc(S.master[k].join('\n'))}</textarea></div>`).join('')}</div></div>`;
+ <div class="ml">${MASTER_DEFS.map(([k,l])=>`<div><label>${l}</label><textarea id="m_${k}" ${canEdit()?'':'readonly'}>${esc(S.master[k].join('\n'))}</textarea></div>`).join('')}</div></div>`;
 }
-function saveMaster(){if(!isAdmin())return;MASTER_DEFS.forEach(([k])=>{S.master[k]=document.getElementById('m_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean)});save();alert('Master Data saved ✔')}
+function saveMaster(){if(!canEdit())return;MASTER_DEFS.forEach(([k])=>{S.master[k]=document.getElementById('m_'+k).value.split('\n').map(x=>x.trim()).filter(Boolean)});save();alert('Master Data saved ✔')}
 
 /* ========= EXCEL IMPORT / EXPORT ========= */
 function exportXlsx(){
@@ -3090,7 +3091,7 @@ async function api(body){
  const j=await r.json();
  if(j.error&&/session expired/i.test(j.error)){forget();loginView('login','Session expired. Please log in again.')}
  return j}
-function forget(){cfg.session='';cfg.user='';cfg.role='';saveCfg();S.region=[];S.lab=[];sync={state:'off',msg:'',rev:null,busy:false,dirty:false,t:null}}
+function forget(){cfg.session='';cfg.user='';cfg.role='';cfg.edit=false;saveCfg();S.region=[];S.lab=[];sync={state:'off',msg:'',rev:null,busy:false,dirty:false,t:null}}
 
 function loginView(mode,msg,user){
  document.body.classList.add('locked');const setup=mode==='setup';
@@ -3113,7 +3114,7 @@ async function doLogin(e,mode){
  try{
   const j=await api(setup?{action:'setup',key:lk.value,username:lu.value,password:lp.value}:{action:'login',username:lu.value,password:lp.value});
   if(j.error){loginView(mode,j.error,u0);return false}
-  cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;saveCfg();enterApp();
+  cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;saveCfg();enterApp();
  }catch(err){loginView(mode,'Cannot reach the server: '+err.message,u0)}
  return false}
 async function boot(){
@@ -3122,7 +3123,7 @@ async function boot(){
  try{
   const st=await api({action:'status'});if(st.error)throw new Error(st.error);
   if(st.needsSetup){loginView('setup');return}
-  if(cfg.session){const j=await api({action:'me'});if(j.ok){cfg.user=j.user;cfg.role=j.role;saveCfg();return enterApp()}}
+  if(cfg.session){const j=await api({action:'me'});if(j.ok){cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;saveCfg();return enterApp()}}
   loginView('login');
  }catch(err){loginView('login','Cannot reach the server: '+err.message)}}
 async function enterApp(){
@@ -3136,9 +3137,9 @@ async function pull(){
  const j=await api({action:'load'});if(j.error)throw new Error(j.error);
  ['region','lab'].forEach(m=>{S[m]=(j[m]||[]).map(r=>fromRow(m,r))});
  MASTER_DEFS.forEach(([k,l])=>{const v=(j.master||{})[l];if(v&&v.length)S.master[k]=v});
- cfg.role=j.role;sync.rev=j.rev;sync.state='ok';sync.msg='Loaded '+new Date().toLocaleTimeString();badge()}
+ cfg.role=j.role;cfg.edit=!!j.edit;sync.rev=j.rev;sync.state='ok';sync.msg='Loaded '+new Date().toLocaleTimeString();badge()}
 async function push(){
- if(!isAdmin()||sync.rev==null)return;
+ if(!canEdit()||sync.rev==null)return;
  if(sync.busy){sync.dirty=true;return}
  sync.busy=true;
  try{do{
@@ -3150,7 +3151,7 @@ async function push(){
   sync.rev=j.rev;sync.state='ok';sync.msg='Saved '+new Date().toLocaleTimeString();
  }while(sync.dirty)}catch(e){sync.state='err';sync.msg=String(e.message||e)}
  sync.busy=false;badge()}
-function schedulePush(){if(!isAdmin()||sync.rev==null)return;clearTimeout(sync.t);sync.state='pending';badge();sync.t=setTimeout(push,1500)}
+function schedulePush(){if(!canEdit()||sync.rev==null)return;clearTimeout(sync.t);sync.state='pending';badge();sync.t=setTimeout(push,1500)}
 
 /* ---- Users (admin) ---- */
 async function vUsers(){
@@ -3158,10 +3159,11 @@ async function vUsers(){
  main.innerHTML='<div class="card empty">Loading users…</div>';
  const j=await api({action:'users.list'});if(j.error){main.innerHTML=`<div class="card empty">${esc(j.error)}</div>`;return}
  main.innerHTML=`<div class="card"><h2 style="margin-top:0">Users</h2>
-  <p style="color:var(--mute)"><b>Admin</b> = full access. <b>Staff</b> = view and print only (cannot add, update or delete).</p>
-  <div class="tw"><table><thead><tr><th>Username</th><th>Role</th><th>Active</th><th></th></tr></thead><tbody>
+  <p style="color:var(--mute)"><b>Admin</b> = full access. <b>Staff</b> = view and print only. Tick <b>Can add / update</b> to let a staff member add and edit items, Master Data and issuance records (staff can still never delete items, import Excel or manage users).</p>
+  <div class="tw"><table><thead><tr><th>Username</th><th>Role</th><th>Can add / update</th><th>Active</th><th></th></tr></thead><tbody>
   ${j.users.map(u=>`<tr><td>${esc(u.username)}</td>
    <td><select onchange="userAct('${esc(u.username)}',{role:this.value})" style="width:auto"><option value="staff" ${u.role==='staff'?'selected':''}>Staff</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
+   <td>${u.role==='admin'?'<span style="color:var(--mute)">✔ always</span>':`<input type="checkbox" style="width:auto" ${u.edit?'checked':''} onchange="userAct('${esc(u.username)}',{edit:this.checked})">`}</td>
    <td><input type="checkbox" style="width:auto" ${u.active?'checked':''} onchange="userAct('${esc(u.username)}',{active:this.checked})"></td>
    <td><button class="b" onclick="resetPw('${esc(u.username)}')">Reset password</button> <button class="b d" onclick="delUser('${esc(u.username)}')">🗑</button></td></tr>`).join('')}
   </tbody></table></div></div>
@@ -3169,17 +3171,18 @@ async function vUsers(){
   <form onsubmit="return addUser(event)"><div class="fg" style="grid-template-columns:1fr">
    <div><label>Username</label><input id="nu" autocomplete="off" required></div>
    <div><label>Password (min. 8 characters)</label><input id="np" type="text" autocomplete="off" required></div>
-   <div><label>Role</label><select id="nr"><option value="staff">Staff (view only)</option><option value="admin">Admin (full access)</option></select></div></div>
+   <div><label>Role</label><select id="nr"><option value="staff">Staff (view only)</option><option value="admin">Admin (full access)</option></select></div>
+   <div><label style="display:flex;gap:8px;align-items:center"><input id="ne" type="checkbox" style="width:auto"> Staff can add / update items</label></div></div>
   <div class="mf" style="justify-content:flex-start"><button class="b p">＋ Add user</button></div></form></div>`}
 async function userAct(u,patch){const j=await api({action:'users.update',username:u,...patch});if(j.error)alert(j.error);vUsers()}
 async function resetPw(u){const p=prompt('New password for '+u+' (min. 8 characters):');if(!p)return;const j=await api({action:'users.update',username:u,password:p});alert(j.error||'Password changed ✔')}
 async function delUser(u){if(!confirm('Delete user '+u+'?'))return;const j=await api({action:'users.delete',username:u});if(j.error)alert(j.error);vUsers()}
-async function addUser(e){e.preventDefault();const j=await api({action:'users.add',username:nu.value,password:np.value,role:nr.value});if(j.error)alert(j.error);else alert('User added ✔');vUsers();return false}
+async function addUser(e){e.preventDefault();const j=await api({action:'users.add',username:nu.value,password:np.value,role:nr.value,edit:ne.checked});if(j.error)alert(j.error);else alert('User added ✔');vUsers();return false}
 
 /* ---- My account ---- */
 function vAcct(){
  main.innerHTML=`<div class="card" style="max-width:520px"><h2 style="margin-top:0">My Account</h2>
- <p>Logged in as <b>${esc(cfg.user)}</b> — ${isAdmin()?'Admin (full access)':'Staff (view and print only)'}</p>
+ <p>Logged in as <b>${esc(cfg.user)}</b> — ${isAdmin()?'Admin (full access)':(cfg.edit?'Staff (can add and update; cannot delete)':'Staff (view and print only)')}</p>
  <form onsubmit="return changePw(event)"><div class="fg" style="grid-template-columns:1fr">
   <div><label>Current password</label><input id="op" type="password" autocomplete="current-password" required></div>
   <div><label>New password (min. 8 characters)</label><input id="npw" type="password" autocomplete="new-password" required></div></div>
