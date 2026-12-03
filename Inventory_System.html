@@ -2553,7 +2553,7 @@ bulb:_p('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.
 const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',iss:'iss',stk:'stk',master:'master',users:'users',acct:'acct'};
 const isAdmin=()=>cfg.role==='admin';
 const canEdit=()=>isAdmin()||!!cfg.edit;
-const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],['master','Master Data'],...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
+const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],...(canEdit()?[['master','Master Data']]:[]),...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
 function renderNav(){nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
  `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':(cfg.edit?'Staff – can add/update':'Staff – view only')})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
 function go(t){tab=t;render()}
@@ -3024,6 +3024,7 @@ window.addEventListener('afterprint',()=>{document.body.classList.remove('prints
 
 /* ========= MASTER DATA ========= */
 function vMaster(){
+ if(!canEdit())return go('dash');
  main.innerHTML=`<div class="card"><div class="bar"><h2 style="margin:0">Master Data (Dropdown Lists)</h2><span class="sp"></span>${canEdit()?`<button class="b p" onclick="saveMaster()">💾 Save</button>`:''}</div>
  <p style="color:var(--mute);margin-top:0">One value per line. These appear as dropdown suggestions in the forms.</p>
  <div class="ml">${MASTER_DEFS.map(([k,l])=>`<div><label>${l}</label><textarea id="m_${k}" ${canEdit()?'':'readonly'}>${esc(S.master[k].join('\n'))}</textarea></div>`).join('')}</div></div>`;
