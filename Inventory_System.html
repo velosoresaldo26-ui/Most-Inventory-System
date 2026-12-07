@@ -53,6 +53,7 @@ tr:hover td{background:#fafbfe}
 .form .meta{display:flex;gap:24px;flex-wrap:wrap;margin:12px 0;font-size:13px}
 .form table{font-size:11px}.form th,.form td{border:1px solid #000;white-space:normal;padding:4px 5px;position:static;background:#fff;color:#000}
 .form th{background:#eee;text-align:center}
+.form td.pn{white-space:nowrap;word-break:keep-all}
 .sig{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:30px;text-align:center;font-size:12px}
 .sig div div{border-top:1px solid #000;margin-top:34px;padding-top:4px;font-weight:700;min-height:20px}
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.8cm,9.8cm));gap:3mm;justify-content:start}
@@ -2709,7 +2710,7 @@ function vIcf(){
   <div class="form" id="icfprint"><h3>${lab?'MINISTRY OF SCIENCE AND TECHNOLOGY':''}</h3><h2>Inventory Count Form</h2>
   <div class="meta"><span><b>PPE Account Group:</b> ${esc(icf.ppe||MODS[icf.m].group)}</span><span><b>Category:</b> ${esc(icf.cat||'PPE / ICS')}</span><span><b>Property Category:</b> ${esc(icf.pc||'ALL')}</span><span><b>Division / Section:</b> ${esc(icf.sec||'ALL')}</span><span style="margin-left:auto"><b>Sheet No.</b> ___ of ___</span></div>
   <table><thead><tr><th>No.</th><th>Article/Item</th><th>Description</th><th>Old Prop. No.</th><th>New Prop. No.</th><th>Unit of Measurement</th><th>Unit Value</th><th>Qty. per Property Card</th><th>Qty. per Physical Count</th><th>Location / Whereabouts</th><th>Condition</th><th>Remarks</th>${lab?'':'<th>Property Category</th>'}</tr></thead><tbody>
-  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.article)}</td><td>${esc(r.description)}</td><td>${esc(r.oldNo)}</td><td>${esc(r.propNumber||r.propNo)}</td><td>${esc(r.uom)}</td><td style="text-align:right">${num(r.unitCost).toLocaleString('en-PH',{minimumFractionDigits:2})}</td><td style="text-align:center">${esc(r.qty)}</td><td style="text-align:center">${esc(r.physical)}</td><td>${esc(r.location)}</td><td>${esc(r.condition)}</td><td>${esc(r.remarks)}</td>${lab?'':`<td>${esc(r.category)}</td>`}</tr>`).join('')||`<tr><td colspan="13" style="text-align:center;padding:20px">No items for the selected filter</td></tr>`}
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.article)}</td><td>${esc(r.description)}</td><td>${esc(r.oldNo)}</td><td class="pn">${esc(r.propNumber||r.propNo)}</td><td>${esc(r.uom)}</td><td style="text-align:right">${num(r.unitCost).toLocaleString('en-PH',{minimumFractionDigits:2})}</td><td style="text-align:center">${esc(r.qty)}</td><td style="text-align:center">${esc(r.physical)}</td><td>${esc(r.location)}</td><td>${esc(r.condition)}</td><td>${esc(r.remarks)}</td>${lab?'':`<td>${esc(r.category)}</td>`}</tr>`).join('')||`<tr><td colspan="13" style="text-align:center;padding:20px">No items for the selected filter</td></tr>`}
   </tbody></table>
   <div class="sig"><div>Prepared by:<div>${esc(sig.p)}</div>Print Name and Signature<br>Concerned Inventory<br>Committee Member</div>
   <div>Verified by:<div>${esc(sig.v)}</div>Print Name and Signature<br>Concerned Inventory<br>Committee Member</div>
@@ -2938,7 +2939,7 @@ async function downloadIcf(){
  const lab=icf.m==='lab';
  const rows=S[icf.m].filter(r=>(!icf.sec||r.section===icf.sec)&&(!icf.cat||cls(r)===icf.cat)&&(!icf.pc||pcOf(r)===icf.pc));
  const heads=['No.','Article/Item','Description','Old Prop. No.','New Prop. No.','Unit of Measurement','Unit Value','Qty. per Property Card','Qty. per Physical Count','Location / Whereabouts','Condition','Remarks',...(lab?[]:['Property Category'])];
- const widths=[6,20,42,15,20,13,14,13,13,22,14,22,...(lab?[]:[18])];
+ const widths=[6,20,42,15,24,13,14,13,13,22,14,22,...(lab?[]:[18])];
  const n=heads.length,thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin};
  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Inventory Count Form',{pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.3,footer:.3}}});
  ws.columns=widths.map(w=>({width:w}));
@@ -2962,7 +2963,7 @@ async function downloadIcf(){
  rows.forEach((x,i)=>{
   const vals=[i+1,x.article||'',x.description||'',x.oldNo||'',x.propNumber||x.propNo||'',x.uom||'',nv(x.unitCost),nv(x.qty),nv(x.physical),x.location||'',x.condition||'',x.remarks||'',...(lab?[]:[x.category||''])];
   vals.forEach((v,k)=>{const c=ws.getCell(r,k+1);c.value=v;c.font={name:'Arial',size:9};c.border=box;
-   c.alignment={vertical:'middle',wrapText:true,horizontal:[0,7,8].includes(k)?'center':(k===6?'right':'left')};if(k===6)c.numFmt='#,##0.00'});
+   c.alignment={vertical:'middle',wrapText:k!==4,horizontal:[0,7,8].includes(k)?'center':(k===6?'right':'left')};if(k===6)c.numFmt='#,##0.00'});
   r++});
  if(!rows.length){merged(r,1,n,'No items for the selected filter',{h:'center',border:box});r++}
  ws.pageSetup.printTitlesRow=hr+':'+hr;
