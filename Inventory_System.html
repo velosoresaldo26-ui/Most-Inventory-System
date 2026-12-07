@@ -79,7 +79,7 @@ tr:hover td{background:#fafbfe}
 .pk{position:relative;width:9.8cm;height:4.5cm;cursor:pointer}
 .pk input{position:absolute;top:6px;left:7px;z-index:5;width:18px;height:18px;margin:0;padding:0;cursor:pointer}
 #pa{display:none}
-@media screen{.pk.on .st2{outline:3px solid var(--pri);outline-offset:-1px;background:#f3f7ff}.pk:not(.on):hover .st2{outline:2px dashed #9aa7c7;outline-offset:-1px}}
+@media screen{.pk.on .st2{outline:3px solid var(--pri);outline-offset:-1px}.pk:not(.on):hover .st2{outline:2px dashed #9aa7c7;outline-offset:-1px}}
 #lg{display:none;min-height:80vh;align-items:center;justify-content:center;padding:16px}
 .itemmode nav{display:none}.public #syncb,.public header small{display:none}.locked #lg{display:flex}.locked nav,.locked main,.locked #syncb{display:none}
 #lg .card{width:min(420px,100%);margin:0}#lg label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 3px}
@@ -172,6 +172,10 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 
 .is_msg{font-size:12.5px;font-weight:600}
 .tw tr.on td{background:#eaf6ef}
+
+.st2.kICS{background:#d6ebfb}.st2.kPPE{background:#fbdcdc}
+.st2.kICS,.st2.kPPE{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{.st2.kICS{background:#d6ebfb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.st2.kPPE{background:#fbdcdc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -2984,10 +2988,10 @@ function qrSvg(text){try{const q=qrcode(0,'L');q.addData(String(text));q.make();
 function fmtDate(v){if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'})}
 const baseUrl=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://velosoresaldo26-ui.github.io/Most-Inventory-System/Inventory_System.html';
 const itemUrl=r=>baseUrl()+'?item='+encodeURIComponent(r.propNumber||r.propNo||'');
-function stickerHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);return`<div class="st2"><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
+function stickerHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);return`<div class="st2 k${esc(c)}"><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
   <div class="bd"><div class="cl"><img class="wm" src="${LOGO}" alt=""><span>${esc(c)}</span>${r.section?`<em class="sc">${esc(r.section)}</em>`:''}${no?`<em class="sc pn">${esc(no)}</em>`:''}</div><div class="qr">${no?qrSvg(itemUrl(r)):''}</div></div></div>`}
 function stickerDetailHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);
- return`<div class="st2 det"><img class="wm" src="${LOGO}" alt=""><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
+ return`<div class="st2 det k${esc(c)}"><img class="wm" src="${LOGO}" alt=""><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
   <div class="bd"><div class="tx"><div class="no"><span class="n">${esc(no)}</span>${c?`<span class="cb">${esc(c)}</span>`:''}</div>
    <div><b>Articles:</b> ${esc(r.description||r.article)}</div><div><b>SN:</b> ${esc(r.serial)}</div><div><b>ICS:</b> ${esc(r.ics)}</div>
    <div><b>Location:</b> ${esc(r.location)}</div><div><b>End User:</b> ${esc(r.endUser)}</div><div><b>Accountable:</b> ${esc(r.accountable)}</div>
