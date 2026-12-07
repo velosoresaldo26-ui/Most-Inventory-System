@@ -176,6 +176,29 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 .st2.kICS{background:#d6ebfb}.st2.kPPE{background:#fbdcdc}
 .st2.kICS,.st2.kPPE{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{.st2.kICS{background:#d6ebfb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.st2.kPPE{background:#fbdcdc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ===== SIDEBAR LAYOUT (desktop) ===== */
+@media(min-width:901px){
+ header{position:sticky;top:0;z-index:60}
+ nav{position:fixed;left:0;top:var(--hh,72px);bottom:0;width:252px;margin:0;border:0;border-radius:0;padding:14px 12px;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-y:auto;z-index:50;
+  background:linear-gradient(180deg,#0a4a35 0%,#07402f 55%,#052e22 100%);box-shadow:4px 0 18px rgba(8,60,40,.18);backdrop-filter:none}
+ nav button{justify-content:flex-start;width:100%;padding:11px 14px;border-radius:14px;color:#e9f6ef;font-size:14px;font-weight:600;text-align:left}
+ nav button:hover{background:rgba(255,255,255,.12)}
+ nav button.on{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 3px 0 0 #5fd08f}
+ nav button.b,nav button.nb{border:0;background:none;color:#e9f6ef}
+ nav button.b:hover,nav button.nb:hover{background:rgba(255,255,255,.12)}
+ nav .ic{width:19px;height:19px}
+ nav .sp{flex:none;height:1px;margin:8px 10px;background:rgba(255,255,255,.2);min-width:0}
+ nav button.lo{border:1px solid #ff9d90;color:#ffd6d0;background:transparent;box-shadow:none;margin-top:6px}
+ nav button.lo:hover{background:rgba(255,120,100,.16)}
+ nav .who{order:5;color:#fff;margin-top:auto;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.2);font-size:13px}nav .who .ic{color:#5fd08f}
+ main{margin-left:252px;padding:20px 28px 160px}
+ nav button.nb,nav button.lo{font-size:14px;padding:11px 14px}
+ #lg{margin-left:0}
+}
+@media(min-width:901px) and (max-width:1900px){.kpis{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
+@media(min-width:1700px) and (max-width:1999px){.kpis{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
+@media print{main{margin-left:0!important;padding:0!important}nav{display:none!important}header{position:static}}
 </style>
 </head>
 <body>
@@ -2558,7 +2581,9 @@ const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',iss:'iss',stk:'stk
 const isAdmin=()=>cfg.role==='admin';
 const canEdit=()=>isAdmin()||!!cfg.edit;
 const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],...(canEdit()?[['master','Master Data']]:[]),...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
-function renderNav(){nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
+function setHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
+addEventListener('resize',setHH);
+function renderNav(){setHH();nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
  `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':(cfg.edit?'Staff – can add/update':'Staff – view only')})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
 function go(t){tab=t;render()}
 function render(){document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,iss:vIss,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
