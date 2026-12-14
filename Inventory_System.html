@@ -3122,8 +3122,8 @@ function importXlsx(inp){
 }
 
 /* ========= LOGIN + GOOGLE SHEET ========= */
-const DEFAULT_URL='https://script.google.com/macros/s/AKfycbzSmfypdaorsT6c72ZNQDifbaz5A3RBx5l18oyKXDmuWtxZbw7GPxA4ThrRp5ZlfybuIg/exec';
-const OLD_URLS=['https://script.google.com/macros/s/AKfycbxvvDBST4xzRuj2xm5hwzMXgVa_UPLZWHmgAKk4TdAjl7CHfVzr8X8tjsc-G_W8ISspHA/exec','https://script.google.com/macros/s/AKfycbzmxAhvXLnlZLzdx36eO0GixQChUscMMGQEI2mguGb83tpnFFOLPsGFJH5EkY5_nmCB7w/exec','https://script.google.com/macros/s/AKfycbzQExjAV4_x9fSjd11wFUGkLpBz_6KoJMtXpmGrgNmIyyZJvsMcGTjpe3PIGCjfF1R6Tw/exec'];
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycby8djjIY1fDpkxObBpHfThtZjy0rLVKjXb70kL_X3GqVHi4Z2qRkWcjTMroCtrxwVmIgg/exec';
+const OLD_URLS=['https://script.google.com/macros/s/AKfycbzSmfypdaorsT6c72ZNQDifbaz5A3RBx5l18oyKXDmuWtxZbw7GPxA4ThrRp5ZlfybuIg/exec','https://script.google.com/macros/s/AKfycbxvvDBST4xzRuj2xm5hwzMXgVa_UPLZWHmgAKk4TdAjl7CHfVzr8X8tjsc-G_W8ISspHA/exec','https://script.google.com/macros/s/AKfycbzmxAhvXLnlZLzdx36eO0GixQChUscMMGQEI2mguGb83tpnFFOLPsGFJH5EkY5_nmCB7w/exec','https://script.google.com/macros/s/AKfycbzQExjAV4_x9fSjd11wFUGkLpBz_6KoJMtXpmGrgNmIyyZJvsMcGTjpe3PIGCjfF1R6Tw/exec'];
 const CFGKEY='inventory_cfg_v2';
 let cfg={url:DEFAULT_URL,session:'',user:'',role:''};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem(CFGKEY)||'{}'));localStorage.removeItem(KEY)}catch(e){}
@@ -3133,7 +3133,8 @@ let sync={state:'off',msg:'',rev:null,busy:false,dirty:false,t:null};
 const nrm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 function badge(){const b=document.getElementById('syncb');if(!b)return;
  const m={off:['Not connected','#eef1f7','#6b7488'],pending:['Saving…','#fdf0d5','#b7791f'],ok:['Synced ✔','#dff5ec','#12805c'],err:['Sync error','#fbe3e0','#c0392b'],load:['Loading…','#e8efff','#1f5eff']}[sync.state];
- b.textContent='Google Sheet: '+m[0];b.style.background=m[1];b.style.color=m[2];b.title=sync.msg}
+ b.textContent='Google Sheet: '+m[0];b.style.background=m[1];b.style.color=m[2];b.style.cursor=sync.state==='err'?'pointer':'';b.onclick=sync.state==='err'?retrySync:null;b.title=(sync.state==='err'?'I-click para subukan ulit. ':'')+sync.msg}
+function retrySync(){sync.state='pending';badge();clearTimeout(sync.t);sync.t=setTimeout(push,200)}
 function toRow(m,r){return Object.fromEntries(MODS[m].fields.filter(f=>f.t!=='calc').map(f=>[f.l,f.t==='num'?(r[f.k]===''||r[f.k]==null?'':num(r[f.k])):(r[f.k]??'')]))}
 function fromRow(m,row){const map={};Object.keys(row).forEach(h=>map[nrm(h)]=row[h]);
  const d={id:'i'+(S.seq++)+Date.now().toString(36)};
@@ -3203,7 +3204,8 @@ async function push(){
   if(j.conflict){sync.dirty=false;sync.busy=false;alert('Someone else changed the data (or the Sheet was edited). The latest data was loaded — please redo your last change.');await pull();render();return}
   if(j.error)throw new Error(j.error);
   sync.rev=j.rev;sync.state='ok';sync.msg='Saved '+new Date().toLocaleTimeString();
- }while(sync.dirty)}catch(e){sync.state='err';sync.msg=String(e.message||e)}
+ }while(sync.dirty)}catch(e){sync.state='err';sync.msg=String(e.message||e);sync.fails=(sync.fails||0)+1;if(sync.fails<=3){clearTimeout(sync.t);sync.t=setTimeout(push,6000*sync.fails)}}
+ if(sync.state==='ok')sync.fails=0;
  sync.busy=false;badge()}
 function schedulePush(){if(!canEdit()||sync.rev==null)return;clearTimeout(sync.t);sync.state='pending';badge();sync.t=setTimeout(push,1500)}
 
