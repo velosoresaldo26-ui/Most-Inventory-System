@@ -2677,7 +2677,7 @@ function edit(m,id){
   const v=r[f.k]??'';const L=`<label>${f.l}</label>`;
   if(f.t==='calc')return`<div>${L}<input id="f_total" readonly value="${money(r.total||0)}"></div><div><label>Classification (auto)</label><input id="f_cls" readonly value="${cls(r)||'—'}"></div>`;
   if(f.t==='area')return`<div style="grid-column:1/-1">${L}<textarea name="${f.k}" rows="2">${esc(v)}</textarea></div>`;
-  if(f.k==='propNumber'){const pv=id?v:nextPropNo(r.dateAcq||'');return`<div><label>${f.l} <a href="#" onclick="autoPn();return false" style="font-weight:600;color:var(--pri)">⚡ Auto-generate</a></label><input name="propNumber" value="${esc(pv)}" oninput="this.dataset.auto='0'"></div>`}
+  if(f.k==='propNumber'){const pv=id?v:'';return`<div><label>${f.l} <a href="#" onclick="autoPn();return false" style="font-weight:600;color:var(--pri)">⚡ Auto-generate</a></label><input name="propNumber" placeholder="Pumili muna ng Category / Sub-Category" value="${esc(pv)}" oninput="this.dataset.auto='0'"></div>`}
   return`<div>${L}<input name="${f.k}" value="${esc(v)}" ${f.t==='num'?'type="number" step="any" min="0"':f.t==='date'?'type="date"'+(id?'':' onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"'):''} ${f.list?`list="dl_${f.list}"`:''} ${f.k==='unitCost'||f.k==='qty'?'oninput="calcT()"':''} ${!id&&(f.k==='category'||f.k==='sub')?'onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"':''}></div>`}).join('')+
  `</div><div class="mf"><button type="button" class="b" onclick="closeM()">Cancel</button><button class="b p">💾 Save</button></div></form>`;
  modal.classList.add('show');
