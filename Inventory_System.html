@@ -20,6 +20,8 @@ main{padding:18px;max-width:1500px;margin:auto}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .stat b{display:block;font-size:24px;margin-top:2px}.stat span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input.dd{padding-right:30px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23557' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center}
+input.dd::-webkit-calendar-picker-indicator{opacity:0;position:absolute;right:0;width:34px}
 input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
 .bar input,.bar select{width:auto;min-width:150px}
 button.b{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-weight:550}
@@ -2646,6 +2648,16 @@ function listBody(m){
 
 /* ========= ADD / EDIT ========= */
 /* Code ng Category/Sub: kung may leading number sa Master Data ("01 - Computer") yun; kung wala, posisyon sa listahan (1,2,3...) */
+function optList(k){
+ const out=[...(S.master[k]||[])],low=new Set(out.map(x=>x.toLowerCase()));
+ [...S.region,...S.lab].forEach(r=>{const v=String(r[k]||'').trim();if(v&&!low.has(v.toLowerCase())){low.add(v.toLowerCase());out.push(v)}});
+ return out}
+function subOpts(cat){
+ const all=optList('sub');if(!String(cat||'').trim())return all;
+ const c=String(cat).trim().toLowerCase();
+ const mine=new Set([...S.region,...S.lab].filter(r=>String(r.category||'').trim().toLowerCase()===c).map(r=>String(r.sub||'').trim().toLowerCase()).filter(Boolean));
+ const f=all.filter(x=>mine.has(x.toLowerCase()));return f.length?f:all}
+function setSubList(){const e=document.getElementById('dl_sub'),c=fm.elements.category;if(e)e.innerHTML=subOpts(c?c.value:'').map(x=>`<option value="${esc(x)}">`).join('')}
 function codeOf(list,val){
  const nz=x=>String(x||'').trim().toLowerCase(),st=x=>nz(String(x||'').replace(/^\s*\d+\s*[-–.:)]*\s*/,''));
  const v=nz(val);if(!v)return'';
@@ -2655,7 +2667,7 @@ function codeOf(list,val){
  return String(lead?+lead[1]:i+1).padStart(2,'0')}
 function pnPrefix(cat,sub){
  if(!String(cat||'').trim())return'';
- return'MOST-'+codeOf(S.master.category||[],cat)+(String(sub||'').trim()?codeOf(S.master.sub||[],sub):'00')}
+ return'MOST-'+codeOf(optList('category'),cat)+(String(sub||'').trim()?codeOf(optList('sub'),sub):'00')}
 function nextPropNo(dateAcq,skipId,cat,sub){
  const yr=(String(dateAcq||'').match(/^(\d{4})/)||[])[1]||String(new Date().getFullYear());
  const nums=[...S.region,...S.lab].filter(r=>r.id!==skipId).map(r=>String(r.propNumber||'').trim()).filter(Boolean);
@@ -2671,14 +2683,14 @@ function autoPn(){const f=fm.elements;f.propNumber.value=nextPropNo(f.dateAcq?f.
 function edit(m,id){
  if(!canEdit())return;
  const r=id?S[m].find(x=>x.id===id):{};
- const dl=MASTER_DEFS.map(([k])=>`<datalist id="dl_${k}">${S.master[k].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('');
+ const dl=MASTER_DEFS.map(([k])=>`<datalist id="dl_${k}">${(k==='category'?optList('category'):k==='sub'?subOpts(r.category):S.master[k]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`).join('');
  mb.innerHTML=`<h3>${id?'Edit':'New'} ${MODS[m].name}</h3>${dl}<form id="fm" data-id="${id||''}" onsubmit="return saveRec(event,'${m}','${id||''}')"><div class="fg">`+
  MODS[m].fields.map(f=>{
   const v=r[f.k]??'';const L=`<label>${f.l}</label>`;
   if(f.t==='calc')return`<div>${L}<input id="f_total" readonly value="${money(r.total||0)}"></div><div><label>Classification (auto)</label><input id="f_cls" readonly value="${cls(r)||'—'}"></div>`;
   if(f.t==='area')return`<div style="grid-column:1/-1">${L}<textarea name="${f.k}" rows="2">${esc(v)}</textarea></div>`;
   if(f.k==='propNumber'){const pv=id?v:'';return`<div><label>${f.l} <a href="#" onclick="autoPn();return false" style="font-weight:600;color:var(--pri)">⚡ Auto-generate</a></label><input name="propNumber" placeholder="Pumili muna ng Category / Sub-Category" value="${esc(pv)}" oninput="this.dataset.auto='0'"></div>`}
-  return`<div>${L}<input name="${f.k}" value="${esc(v)}" ${f.t==='num'?'type="number" step="any" min="0"':f.t==='date'?'type="date"'+(id?'':' onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"'):''} ${f.list?`list="dl_${f.list}"`:''} ${f.k==='unitCost'||f.k==='qty'?'oninput="calcT()"':''} ${!id&&(f.k==='category'||f.k==='sub')?'onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"':''}></div>`}).join('')+
+  return`<div>${L}<input name="${f.k}" ${f.list?'class="dd" onclick="try{this.showPicker()}catch(e){}"':''} value="${esc(v)}" ${f.t==='num'?'type="number" step="any" min="0"':f.t==='date'?'type="date"'+(id?'':' onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"'):''} ${f.list?`list="dl_${f.list}"`:''} ${f.k==='unitCost'||f.k==='qty'?'oninput="calcT()"':''} ${f.k==='category'?'oninput="setSubList()"':''} ${!id&&(f.k==='category'||f.k==='sub')?'onchange="if(fm.elements.propNumber.dataset.auto!==\'0\')autoPn()"':''}></div>`}).join('')+
  `</div><div class="mf"><button type="button" class="b" onclick="closeM()">Cancel</button><button class="b p">💾 Save</button></div></form>`;
  modal.classList.add('show');
 }
