@@ -2582,14 +2582,15 @@ pie:_p('<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z
 bulb:_p('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')};
 const TABICO={dash:'dash',region:'region',lab:'lab',icf:'icf',iss:'iss',stk:'stk',master:'master',users:'users',acct:'acct'};
 const isAdmin=()=>cfg.role==='admin';
+const isViewer=()=>cfg.role==='viewer';
 const canEdit=()=>isAdmin()||!!cfg.edit;
-const tabsNow=()=>[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],...(canEdit()?[['master','Master Data']]:[]),...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
+const tabsNow=()=>isViewer()?[['region','Region Property'],['lab','Lab Equipment'],['acct','My Account']]:[['dash','Dashboard'],['region','Region Property'],['lab','Lab Equipment'],['icf','Inventory Count Form'],['iss','Issuance of Property'],['stk','Property Stickers'],...(canEdit()?[['master','Master Data']]:[]),...(isAdmin()?[['users','Users']]:[]),['acct','My Account']];
 function setHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}
 addEventListener('resize',setHH);
 function renderNav(){setHH();nav.innerHTML=tabsNow().map(([k,l])=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${ICO[TABICO[k]]||''}<span>${l}</span></button>`).join('')+
- `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':(cfg.edit?'Staff – can add/update':'Staff – view only')})</span><button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
+ `<span class="sp"></span><span class="who">${ICO.user}${esc(cfg.user)} (${isAdmin()?'Admin':isViewer()?'Viewer':(cfg.edit?'Staff – can add/update':'Staff – view only')})</span>${isViewer()?'':`<button class="b nb" onclick="exportXlsx()">${ICO.xls}Export Excel</button>`}${isAdmin()?`<button class="b nb" onclick="importPick()">${ICO.imp}Import Excel</button><input type="file" id="imp" accept=".xlsx,.xls,.csv" class="hide" onchange="importXlsx(this)">`:''}<button class="b nb lo" onclick="logout()">${ICO.out}Log out</button>`}
 function go(t){tab=t;render()}
-function render(){document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,iss:vIss,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
+function render(){if(isViewer()&&!['region','lab','acct','item'].includes(tab))tab='region';document.body.classList.toggle('itemmode',tab==='item');renderNav();({dash:vDash,region:()=>vList('region'),lab:()=>vList('lab'),icf:vIcf,iss:vIss,stk:vStk,master:vMaster,users:vUsers,acct:vAcct,item:vItem})[tab]();}
 
 /* ========= DASHBOARD ========= */
 function vDash(){
@@ -3182,7 +3183,7 @@ async function boot(){
   loginView('login');
  }catch(err){loginView('login','Cannot reach the server: '+err.message)}}
 async function enterApp(){
- document.body.classList.remove('locked');tab=pendingItem?'item':'dash';
+ document.body.classList.remove('locked');tab=pendingItem?'item':(isViewer()?'region':'dash');
  try{await pull()}catch(err){sync.state='err';sync.msg=err.message;badge()}
  render();badge()}
 async function logout(){try{await api({action:'logout'})}catch(e){}forget();loginView('login')}
@@ -3215,11 +3216,12 @@ async function vUsers(){
  main.innerHTML='<div class="card empty">Loading users…</div>';
  const j=await api({action:'users.list'});if(j.error){main.innerHTML=`<div class="card empty">${esc(j.error)}</div>`;return}
  main.innerHTML=`<div class="card"><h2 style="margin-top:0">Users</h2>
-  <p style="color:var(--mute)"><b>Admin</b> = full access. <b>Staff</b> = view and print only. Tick <b>Can add / update</b> to let a staff member add and edit items, Master Data and issuance records (staff can still never delete items, import Excel or manage users).</p>
-  <div class="tw"><table><thead><tr><th>Username</th><th>Role</th><th>Can add / update</th><th>Active</th><th></th></tr></thead><tbody>
+  <p style="color:var(--mute)"><b>Admin</b> = full access. <b>Staff</b> = view and print only. <b>Viewer</b> = sees only the items whose Accountable is the Owner name set here (no dashboard, no Master Data, no export). Tick <b>Can add / update</b> to let a staff member add and edit items, Master Data and issuance records (staff can still never delete items, import Excel or manage users).</p>
+  <div class="tw"><table><thead><tr><th>Username</th><th>Role</th><th>Owner name (Accountable)</th><th>Can add / update</th><th>Active</th><th></th></tr></thead><tbody>
   ${j.users.map(u=>`<tr><td>${esc(u.username)}</td>
-   <td><select onchange="userAct('${esc(u.username)}',{role:this.value})" style="width:auto"><option value="staff" ${u.role==='staff'?'selected':''}>Staff</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
-   <td>${u.role==='admin'?'<span style="color:var(--mute)">✔ always</span>':`<input type="checkbox" style="width:auto" ${u.edit?'checked':''} onchange="userAct('${esc(u.username)}',{edit:this.checked})">`}</td>
+   <td><select onchange="userAct('${esc(u.username)}',{role:this.value})" style="width:auto"><option value="staff" ${u.role==='staff'?'selected':''}>Staff</option><option value="viewer" ${u.role==='viewer'?'selected':''}>Viewer</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td>
+   <td>${u.role==='viewer'?`<input list="dl_own" value="${esc(u.owner||'')}" style="min-width:190px" onchange="userAct('${esc(u.username)}',{owner:this.value})">`:'<span style="color:var(--mute)">—</span>'}</td>
+   <td>${u.role==='admin'?'<span style="color:var(--mute)">✔ always</span>':u.role==='viewer'?'<span style="color:var(--mute)">view only</span>':`<input type="checkbox" style="width:auto" ${u.edit?'checked':''} onchange="userAct('${esc(u.username)}',{edit:this.checked})">`}</td>
    <td><input type="checkbox" style="width:auto" ${u.active?'checked':''} onchange="userAct('${esc(u.username)}',{active:this.checked})"></td>
    <td><button class="b" onclick="resetPw('${esc(u.username)}')">Reset password</button> <button class="b d" onclick="delUser('${esc(u.username)}')">🗑</button></td></tr>`).join('')}
   </tbody></table></div></div>
@@ -3227,18 +3229,20 @@ async function vUsers(){
   <form onsubmit="return addUser(event)"><div class="fg" style="grid-template-columns:1fr">
    <div><label>Username</label><input id="nu" autocomplete="off" required></div>
    <div><label>Password (min. 8 characters)</label><input id="np" type="text" autocomplete="off" required></div>
-   <div><label>Role</label><select id="nr"><option value="staff">Staff (view only)</option><option value="admin">Admin (full access)</option></select></div>
+   <div><label>Role</label><select id="nr" onchange="nowrap.style.display=this.value==='viewer'?'':'none'"><option value="staff">Staff (view only)</option><option value="viewer">Viewer (sees only his/her own items)</option><option value="admin">Admin (full access)</option></select></div>
+   <div id="nowrap" style="display:none"><label>Owner name (must match the Accountable name on the items)</label><input id="nown" list="dl_own" autocomplete="off"></div>
    <div><label style="display:flex;gap:8px;align-items:center"><input id="ne" type="checkbox" style="width:auto"> Staff can add / update items</label></div></div>
-  <div class="mf" style="justify-content:flex-start"><button class="b p">＋ Add user</button></div></form></div>`}
+  <div class="mf" style="justify-content:flex-start"><button class="b p">＋ Add user</button></div></form></div>
+  <datalist id="dl_own">${[...new Set([...S.region,...S.lab].map(r=>String(r.accountable||'').trim()).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
 async function userAct(u,patch){const j=await api({action:'users.update',username:u,...patch});if(j.error)alert(j.error);vUsers()}
 async function resetPw(u){const p=prompt('New password for '+u+' (min. 8 characters):');if(!p)return;const j=await api({action:'users.update',username:u,password:p});alert(j.error||'Password changed ✔')}
 async function delUser(u){if(!confirm('Delete user '+u+'?'))return;const j=await api({action:'users.delete',username:u});if(j.error)alert(j.error);vUsers()}
-async function addUser(e){e.preventDefault();const j=await api({action:'users.add',username:nu.value,password:np.value,role:nr.value,edit:ne.checked});if(j.error)alert(j.error);else alert('User added ✔');vUsers();return false}
+async function addUser(e){e.preventDefault();const j=await api({action:'users.add',username:nu.value,password:np.value,role:nr.value,edit:ne.checked,owner:nown.value});if(j.error)alert(j.error);else alert('User added ✔');vUsers();return false}
 
 /* ---- My account ---- */
 function vAcct(){
  main.innerHTML=`<div class="card" style="max-width:520px"><h2 style="margin-top:0">My Account</h2>
- <p>Logged in as <b>${esc(cfg.user)}</b> — ${isAdmin()?'Admin (full access)':(cfg.edit?'Staff (can add and update; cannot delete)':'Staff (view and print only)')}</p>
+ <p>Logged in as <b>${esc(cfg.user)}</b> — ${isAdmin()?'Admin (full access)':isViewer()?'Viewer (own items only, view only)':(cfg.edit?'Staff (can add and update; cannot delete)':'Staff (view and print only)')}</p>
  <form onsubmit="return changePw(event)"><div class="fg" style="grid-template-columns:1fr">
   <div><label>Current password</label><input id="op" type="password" autocomplete="current-password" required></div>
   <div><label>New password (min. 8 characters)</label><input id="npw" type="password" autocomplete="new-password" required></div></div>
