@@ -208,7 +208,7 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 .st2:not(.det){width:6.2cm;height:6.2cm;padding:2.2mm 2.5mm 2mm}
 .st2:not(.det) .hd{font-size:6.2pt}.st2:not(.det) .hd b{font-size:7.6pt}
 .st2:not(.det) .bd{flex-direction:column;justify-content:center;align-items:center;gap:1.6mm;margin-top:1mm}
-.st2:not(.det) .qr{order:-1;width:3.7cm;height:3.7cm}
+.st2:not(.det) .qr{order:-1;width:4.2cm;height:4.2cm}
 .st2:not(.det) .cl{flex:none;align-self:center;width:100%}
 .st2:not(.det) .cl .sc{font-size:8pt;margin-top:0;text-align:center}
 .st2:not(.det) .cl .sc.pn{font-size:9pt;margin-top:.6mm}
@@ -3054,7 +3054,7 @@ function fmtDate(v){if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(
 const baseUrl=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://velosoresaldo26-ui.github.io/Most-Inventory-System/Inventory_System.html';
 const itemUrl=r=>baseUrl()+'?item='+encodeURIComponent(r.propNumber||r.propNo||'');
 function stickerHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);return`<div class="st2 k${esc(c)}"><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
-  <div class="bd"><div class="cl"><img class="wm" src="${LOGO}" alt="">${r.section?`<em class="sc">${esc(r.section)}</em>`:''}${no?`<em class="sc pn">${esc(no)}</em>`:''}</div><div class="qr">${no?qrSvg(itemUrl(r)):''}</div></div></div>`}
+  <div class="bd"><div class="cl"><img class="wm" src="${LOGO}" alt="">${no?`<em class="sc pn">${esc(no)}</em>`:''}</div><div class="qr">${no?qrSvg(itemUrl(r)):''}</div></div></div>`}
 function stickerDetailHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);
  return`<div class="st2 det k${esc(c)}"><img class="wm" src="${LOGO}" alt=""><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
   <div class="bd"><div class="tx"><div class="no"><span class="n">${esc(no)}</span>${c?`<span class="cb">${esc(c)}</span>`:''}</div>
