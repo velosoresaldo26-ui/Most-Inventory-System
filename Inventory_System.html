@@ -202,6 +202,21 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 @media(min-width:901px) and (max-width:1900px){.kpis{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
 @media(min-width:1700px) and (max-width:1999px){.kpis{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}}
 @media print{main{margin-left:0!important;padding:0!important}nav{display:none!important}header{position:static}}
+/* ===== SQUARE STICKER (kulay lang ang nagsasabi ng ICS/PPE) ===== */
+.stk{grid-template-columns:repeat(auto-fill,minmax(6.2cm,6.2cm))}
+.pk{width:6.2cm;height:6.2cm}
+.st2:not(.det){width:6.2cm;height:6.2cm;padding:2.2mm 2.5mm 2mm}
+.st2:not(.det) .hd{font-size:6.2pt}.st2:not(.det) .hd b{font-size:7.6pt}
+.st2:not(.det) .bd{flex-direction:column;justify-content:center;align-items:center;gap:1.6mm;margin-top:1mm}
+.st2:not(.det) .qr{order:-1;width:3.7cm;height:3.7cm}
+.st2:not(.det) .cl{flex:none;align-self:center;width:100%}
+.st2:not(.det) .cl .sc{font-size:8pt;margin-top:0;text-align:center}
+.st2:not(.det) .cl .sc.pn{font-size:9pt;margin-top:.6mm}
+.st2:not(.det) .cl{position:static}
+.st2:not(.det) .qr{position:relative;z-index:2}
+.st2:not(.det) .cl .sc{position:relative;z-index:2}
+.st2:not(.det) .wm{display:none}
+.printsel #pa{grid-template-columns:repeat(auto-fill,minmax(6.2cm,6.2cm))!important}
 </style>
 </head>
 <body>
@@ -3039,7 +3054,7 @@ function fmtDate(v){if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(
 const baseUrl=()=>/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://velosoresaldo26-ui.github.io/Most-Inventory-System/Inventory_System.html';
 const itemUrl=r=>baseUrl()+'?item='+encodeURIComponent(r.propNumber||r.propNo||'');
 function stickerHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);return`<div class="st2 k${esc(c)}"><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
-  <div class="bd"><div class="cl"><img class="wm" src="${LOGO}" alt=""><span>${esc(c)}</span>${r.section?`<em class="sc">${esc(r.section)}</em>`:''}${no?`<em class="sc pn">${esc(no)}</em>`:''}</div><div class="qr">${no?qrSvg(itemUrl(r)):''}</div></div></div>`}
+  <div class="bd"><div class="cl"><img class="wm" src="${LOGO}" alt="">${r.section?`<em class="sc">${esc(r.section)}</em>`:''}${no?`<em class="sc pn">${esc(no)}</em>`:''}</div><div class="qr">${no?qrSvg(itemUrl(r)):''}</div></div></div>`}
 function stickerDetailHtml(r){const no=r.propNumber||r.propNo||'';const hd=stkHead();const c=r._cls||cls(r);
  return`<div class="st2 det k${esc(c)}"><img class="wm" src="${LOGO}" alt=""><div class="hd"><div class="hda">${esc(hd.a)}</div><b class="hdb">${esc(hd.b)}</b></div>
   <div class="bd"><div class="tx"><div class="no"><span class="n">${esc(no)}</span>${c?`<span class="cb">${esc(c)}</span>`:''}</div>
@@ -3059,7 +3074,7 @@ function vStk(){
    <button class="b" onclick="selShown()">☑ Select all shown</button><button class="b" onclick="clearSel()">☐ Clear selection</button><span class="tag" id="selc" style="background:#fff">0 selected</span><span class="sp"></span>
    <button class="b p" id="psel" onclick="printSel()">🖨 Print selected</button><button class="b" onclick="printAllShown()">🖨 Print all shown</button></div>
   <div class="bar stctl"><small style="color:var(--mute)">Sticker header:</small><input value="${esc(hd.a)}" oninput="setStkHead('a',this.value)"><input value="${esc(hd.b)}" oninput="setStkHead('b',this.value)">
-  <small style="color:var(--mute)">Click a sticker (or its checkbox) to select it. Your selection is kept when you change the filters. Print on A4 (2 × 6): Margins Default/None, Scale 100%. The QR code opens the item's sticker page (public, no login).</small></div></div>
+  <small style="color:var(--mute)">Click a sticker (or its checkbox) to select it. Your selection is kept when you change the filters. Print on A4 (3 × 4, square 6.2 cm): Margins Default/None, Scale 100%. The QR code opens the item's sticker page (public, no login).</small></div></div>
   <div class="stk stkpage" id="stkgrid">${rows.map(r=>`<div class="pk" data-id="${r.id}" onclick="togSel('${r.id}')"><input type="checkbox" tabindex="-1">${stickerHtml(r)}</div>`).join('')||'<div class="card empty">No items</div>'}</div>`;
  updSel();
 }
