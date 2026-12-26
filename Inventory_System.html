@@ -248,6 +248,22 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 @keyframes lgspin{to{transform:rotate(360deg)}}
 @keyframes lgfill{to{width:100%}}
 @media(max-width:720px){#lg .lgc{grid-template-columns:1fr;min-height:0}.lgl{clip-path:none;margin:0;padding:14px;max-height:150px}.lgl svg{max-width:150px}.lgr{padding:22px 20px}}
+/* ===== PRINT LIST ===== */
+#pl{display:none}
+@page plist{size:A4 landscape;margin:8mm}
+@media print{
+ .printlist main,.printlist #lg{display:none!important}
+ .printlist #pl{display:block!important;page:plist;font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff}
+ .printlist body,body.printlist{background:#fff}
+ .plh{text-align:center;line-height:1.35;margin-bottom:6px}.plh>b{font-size:14pt;display:block}.plh div{font-size:9pt}
+ .plh .plt{font-size:11.5pt;font-weight:700;margin-top:4px}.plh .plw{font-size:9.5pt;margin-top:2px}
+ .plx{width:100%;border-collapse:collapse;font-size:8pt}
+ .plx th,.plx td{border:1px solid #000;padding:2px 4px;vertical-align:top;background:#fff!important;color:#000!important;text-align:left}
+ .plx th{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:7.5pt;text-transform:uppercase}
+ .plx .n{text-align:right}.plx .nw{white-space:nowrap}.plx tr{break-inside:avoid}.plx thead{display:table-header-group}.plx tfoot{display:table-row-group}.plx small{font-size:7pt}
+ .plsg{display:flex;gap:60px;justify-content:space-around;margin-top:34px;font-size:9pt;text-align:center;break-inside:avoid}
+ .plsg div{flex:1;max-width:300px}.plsg span{display:block;border-top:1px solid #000;margin-bottom:3px}
+}
 </style>
 </head>
 <body>
@@ -256,6 +272,7 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 <div id="lg"></div>
 <main id="main"></main>
 <div id="pa" class="stk stkpage"></div>
+<div id="pl"></div>
 <div class="modal" id="modal"><div class="mb" id="mb"></div></div>
 
 <script>/* qrcode-generator 2.0.4 (MIT) – inlined so QR works offline */
@@ -2677,10 +2694,26 @@ function vList(m){
   <select onchange="filt.${m}.cond=this.value;listBody('${m}')" title="Condition">${opt(S.master.condition,f.cond)}</select>
   ${pcSel(pcs(m),f.pc,`filt.${m}.pc=this.value;listBody('${m}')`)}
   <select onchange="filt.${m}.cls=this.value;listBody('${m}')" title="Class (PPE / ICS)"><option value="">All classes</option><option value="PPE" ${f.cls==='PPE'?'selected':''}>PPE (₱50,000 up)</option><option value="ICS" ${f.cls==='ICS'?'selected':''}>ICS (below ₱50,000)</option></select>
+  <button class="b" onclick="printList('${m}')" title="Print the items shown">🖨 Print</button>
   ${canEdit()?`<button class="b p" onclick="edit('${m}')">＋ Add Item</button>`:''}</div>
   <div class="tw"><table><thead><tr>${cols.map(k=>`<th class="${['unitCost','qty','total','physical'].includes(k)?'n':''}">${k==='cls'?'Class':fld(m,k).l}</th>`).join('')}<th></th></tr></thead><tbody id="lb_${m}"></tbody></table></div></div>`;
  listBody(m);
 }
+/* ---- PRINT property list (works for everyone, incl. Viewer; prints only the rows shown) ---- */
+function printList(m){
+ const rows=filtered(m);if(!rows.length){alert('No items to print.');return}
+ const who=isViewer()?(cfg.owner||cfg.user):'';
+ const tot=rows.reduce((a,r)=>a+num(r.total),0),qty=rows.reduce((a,r)=>a+num(r.qty),0);
+ const d=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+ const hd=stkHead();
+ document.getElementById('pl').innerHTML=`<div class="plh"><div>${esc(hd.a)}</div><b>${esc(hd.b)}</b><div class="plt">LIST OF PROPERTY — ${esc(MODS[m].name.toUpperCase())}</div>
+  ${who?`<div class="plw">Accountable: <b>${esc(who)}</b></div>`:''}<div class="plw">Date printed: ${esc(d)} &nbsp;|&nbsp; Items: ${rows.length}</div></div>
+  <table class="plx"><thead><tr><th>#</th><th>Property Number</th><th>Description</th><th>Category</th><th>Sub-Category</th><th>Date Acquired</th><th>Unit</th><th class="n">Unit Cost</th><th class="n">Qty</th><th class="n">Total Cost</th><th>Class</th><th>Condition</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="nw">${esc(r.propNumber||r.propNo)}</td><td>${esc(r.description||r.article)}${r.serial?`<br><small>SN: ${esc(r.serial)}</small>`:''}</td><td>${esc(r.category)}</td><td>${esc(r.sub)}</td><td class="nw">${esc(fmtDate(r.dateAcq))}</td><td>${esc(r.uom)}</td><td class="n">${money(r.unitCost)}</td><td class="n">${esc(r.qty)}</td><td class="n">${money(r.total)}</td><td>${esc(cls(r))}</td><td>${esc(r.condition)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="8" class="n"><b>TOTAL</b></td><td class="n"><b>${qty}</b></td><td class="n"><b>${money(tot)}</b></td><td colspan="2"></td></tr></tfoot></table>
+  <div class="plsg"><div><span></span>Accountable Officer<br><small>Signature over printed name</small></div><div><span></span>Property / Supply Custodian<br><small>Signature over printed name</small></div></div>`;
+ document.body.classList.add('printlist');window.print()}
+window.addEventListener('afterprint',()=>{document.body.classList.remove('printlist');const a=document.getElementById('pl');if(a)a.innerHTML=''});
 function listBody(m){
  const cols=TABLE_COLS[m],rows=filtered(m);
  document.getElementById('lb_'+m).innerHTML=rows.length?rows.map(r=>`<tr>${cols.map(k=>{
@@ -3231,7 +3264,7 @@ async function doLogin(e,mode){
   const j=await api(setup?{action:'setup',key:lk.value,username:lu.value,password:lp.value}:{action:'login',username:lu.value,password:lp.value});
   if(j.error){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,j.error,u0);return false}
   await wait(Math.max(0,4000-(Date.now()-t0)));   // loading animation ~4 sec
-  cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;saveCfg();enterApp();
+  cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;cfg.owner=j.owner||'';saveCfg();enterApp();
  }catch(err){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,'Cannot reach the server: '+err.message,u0)}
  return false}
 async function boot(){
@@ -3240,7 +3273,7 @@ async function boot(){
  try{
   const st=await api({action:'status'});if(st.error)throw new Error(st.error);
   if(st.needsSetup){loginView('setup');return}
-  if(cfg.session){const j=await api({action:'me'});if(j.ok){cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;saveCfg();return enterApp()}}
+  if(cfg.session){const j=await api({action:'me'});if(j.ok){cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;cfg.owner=j.owner||'';saveCfg();return enterApp()}}
   loginView('login');
  }catch(err){loginView('login','Cannot reach the server: '+err.message)}}
 async function enterApp(){
@@ -3254,7 +3287,7 @@ async function pull(){
  const j=await api({action:'load'});if(j.error)throw new Error(j.error);
  ['region','lab'].forEach(m=>{S[m]=(j[m]||[]).map(r=>fromRow(m,r))});
  MASTER_DEFS.forEach(([k,l])=>{const v=(j.master||{})[l];if(v&&v.length)S.master[k]=v});
- cfg.role=j.role;cfg.edit=!!j.edit;sync.rev=j.rev;sync.state='ok';sync.msg='Loaded '+new Date().toLocaleTimeString();badge()}
+ cfg.role=j.role;cfg.edit=!!j.edit;cfg.owner=j.owner||'';sync.rev=j.rev;sync.state='ok';sync.msg='Loaded '+new Date().toLocaleTimeString();badge()}
 async function push(){
  if(!canEdit()||sync.rev==null)return;
  if(sync.busy){sync.dirty=true;return}
