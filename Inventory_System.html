@@ -217,6 +217,37 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 .st2:not(.det) .cl .sc{position:relative;z-index:2}
 .st2:not(.det) .wm{display:none}
 .printsel #pa{grid-template-columns:repeat(auto-fill,minmax(6.2cm,6.2cm))!important}
+/* ===== LOGIN v3 (split card + loader) ===== */
+#lg .lgc{position:relative;display:grid;grid-template-columns:42% 58%;width:min(880px,100%);margin:0;border:3px solid #1c9a58;border-radius:28px;background:#fff;box-shadow:0 18px 50px rgba(8,60,40,.22);overflow:hidden;min-height:440px}
+.lgl{position:relative;background:linear-gradient(160deg,#063d2b 0%,#0b6b43 70%,#0f8a52 100%);clip-path:polygon(0 0,100% 0,84% 50%,100% 100%,0 100%);margin-right:-36px;z-index:1;display:flex;align-items:center;justify-content:center;padding:20px 40px 20px 14px}
+.lgl svg{width:100%;max-width:300px;height:auto;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.lgr{position:relative;padding:26px 34px 22px 52px;display:flex;flex-direction:column;justify-content:center}
+.lgt{display:flex;align-items:center;gap:12px;padding:10px 22px 10px 16px;margin:0 0 14px;border:2px solid #b9dcc8;border-radius:14px;background:linear-gradient(90deg,#f3fbf6,#fff);box-shadow:0 3px 10px rgba(15,122,69,.12)}
+.lgt b{font-size:clamp(18px,2.6vw,25px);color:#0b1f17;letter-spacing:-.2px}
+.lgt svg{width:34px;height:34px;flex:none}
+.lgr .lm{margin:0 0 6px;color:var(--mute);font-size:15px}
+.lgr .lm.bad{color:var(--bad)}
+.lgr label{display:block;font-size:13px;font-weight:600;color:#36453d;margin:12px 0 5px}
+.lgi{position:relative}
+.lgi svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:#35505f;pointer-events:none}
+.lgi input{padding:12px 14px 12px 44px;border:1.5px solid #8fd1ac;border-radius:12px;background:#e8f0fd;font-size:15px}
+.lgi input:focus{outline:none;border-color:#0f7a45;box-shadow:0 0 0 3px rgba(15,122,69,.18)}
+.lgb{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:12px 26px;border:0;border-radius:12px;background:linear-gradient(180deg,#14a05a,#0b7a43);color:#fff;font-weight:700;font-size:17px;font-family:inherit;cursor:pointer;box-shadow:0 6px 14px rgba(11,122,67,.35)}
+.lgb:hover{filter:brightness(1.06)}.lgb svg{width:22px;height:22px}
+.lgr details{margin-top:16px;border-top:1px solid #e1e8e4;padding-top:10px}
+.lgr summary{cursor:pointer;color:#36453d;font-size:15px}
+.lgld{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(255,255,255,.985);text-align:center}
+.lgld.on{display:flex}
+.lgsp{position:relative;width:84px;height:84px}
+.lgsp i{position:absolute;inset:0;border:6px solid #d5ebdd;border-top-color:#0f9b57;border-radius:50%;animation:lgspin 1s linear infinite}
+.lgsp svg{position:absolute;inset:22px;width:40px;height:40px}
+.lgld b{font-size:18px;color:#0b3d2a}
+.lgld small{color:var(--mute)}
+.lgbar{width:min(260px,70%);height:8px;border-radius:99px;background:#d9ece1;overflow:hidden}
+.lgbar u{display:block;height:100%;width:0;background:linear-gradient(90deg,#14a05a,#7ad39e);border-radius:99px;animation:lgfill 4s linear forwards}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+@keyframes lgfill{to{width:100%}}
+@media(max-width:720px){#lg .lgc{grid-template-columns:1fr;min-height:0}.lgl{clip-path:none;margin:0;padding:14px;max-height:150px}.lgl svg{max-width:150px}.lgr{padding:22px 20px}}
 </style>
 </head>
 <body>
@@ -3164,29 +3195,44 @@ async function api(body){
  return j}
 function forget(){cfg.session='';cfg.user='';cfg.role='';cfg.edit=false;saveCfg();S.region=[];S.lab=[];sync={state:'off',msg:'',rev:null,busy:false,dirty:false,t:null}}
 
+const LG_ART=`<svg viewBox="0 0 300 380" aria-hidden="true"><g fill="none" stroke="#3fd08a" stroke-opacity=".35" stroke-width="2"><path d="M70 30l40-23 40 23v46l-40 23-40-23z"/><path d="M175 60l22-13 22 13v26l-22 13-22-13z"/><path d="M20 110l30-17 30 17v34l-30 17-30-17z"/><path d="M200 120l20-11 20 11v23l-20 11-20-11z"/></g>
+<g><path d="M60 185l70-34 82 36-72 36z" fill="#f2c58b"/><path d="M60 185l10 80 70 32V223z" fill="#d89a55"/><path d="M140 223v74l72-38-4-72z" fill="#e8ae6c"/><path d="M96 168l74 36-8 14-74-36z" fill="#fff" fill-opacity=".35"/></g>
+<g transform="rotate(-8 190 270)"><rect x="132" y="205" width="112" height="140" rx="12" fill="#0a5a3c" stroke="#43d28d" stroke-width="3"/><rect x="142" y="222" width="92" height="114" rx="6" fill="#eef3f1"/><rect x="165" y="196" width="46" height="22" rx="8" fill="#6d8091"/><circle cx="188" cy="204" r="5" fill="#dfe8ee"/>
+<g fill="#0f9b57"><rect x="150" y="238" width="16" height="16" rx="3"/><rect x="150" y="264" width="16" height="16" rx="3"/><rect x="150" y="290" width="16" height="16" rx="3"/></g><g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M153 246l4 4 7-8M153 272l4 4 7-8M153 298l4 4 7-8"/></g>
+<g fill="#b7c3c9"><rect x="174" y="242" width="52" height="7" rx="3.5"/><rect x="174" y="268" width="52" height="7" rx="3.5"/><rect x="174" y="294" width="40" height="7" rx="3.5"/></g></g>
+<g transform="translate(242 322)"><circle r="30" fill="#9aa8b2"/><circle r="30" fill="none" stroke="#6c7b86" stroke-width="3"/><g fill="#9aa8b2"><rect x="-6" y="-40" width="12" height="16" rx="3"/><rect x="-6" y="24" width="12" height="16" rx="3"/><rect x="-40" y="-6" width="16" height="12" rx="3"/><rect x="24" y="-6" width="16" height="12" rx="3"/><rect x="-6" y="-40" width="12" height="16" rx="3" transform="rotate(45)"/><rect x="-6" y="-40" width="12" height="16" rx="3" transform="rotate(-45)"/><rect x="-6" y="24" width="12" height="16" rx="3" transform="rotate(45)"/><rect x="-6" y="24" width="12" height="16" rx="3" transform="rotate(-45)"/></g><circle r="13" fill="#0b5a3b"/></g></svg>`;
+const LG_BOX=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4l15 7v18l-15 7-15-7V11z" fill="#d89a55"/><path d="M5 11l15 7v18L5 29z" fill="#c07f3c"/><path d="M20 18l15-7v18l-15 7z" fill="#e8ae6c"/><path d="M5 11l15-7 15 7-15 7z" fill="#f4cd9a"/></svg>`;
+const LG_USER=`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z"/></svg>`;
+const LG_LOCK=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0110 0v3h1.5A1.5 1.5 0 0120 11.5v9a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 20.5v-9A1.5 1.5 0 015.5 10zm2 0h6V7a3 3 0 00-6 0zm3 4.5a1.8 1.8 0 00-1 3.3V19h2v-1.2a1.8 1.8 0 00-1-3.3z"/></svg>`;
+const LG_KEY=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg>`;
+const LG_IN=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M9 12h11M16 8l4 4-4 4"/></svg>`;
 function loginView(mode,msg,user){
  document.body.classList.add('locked');const setup=mode==='setup';
- lg.innerHTML=`<form class="card" onsubmit="return doLogin(event,'${mode}')">
-  <h2 style="margin-top:0">📦 Supply Property System</h2>
-  <p style="color:var(--mute);margin:0">${setup?'First-time setup: create the Admin account.':(pendingItem?'Please log in to view item <b>'+esc(pendingItem)+'</b>.':'Please log in.')}</p>
-  ${msg?`<p style="color:${/^Connecting/.test(msg)?'var(--mute)':'var(--bad)'}">${esc(msg)}</p>`:''}
-  ${setup?`<label>Setup key (SETUP_KEY from Code.gs)</label><input id="lk" type="password" autocomplete="off" required>`:''}
-  <label>Username</label><input id="lu" autocomplete="username" value="${esc(user||'')}" required>
-  <label>Password</label><input id="lp" type="password" autocomplete="${setup?'new-password':'current-password'}" required>
-  ${setup?`<label>Confirm password (min. 8 characters)</label><input id="lp2" type="password" autocomplete="new-password" required>`:''}
-  <div class="mf" style="justify-content:flex-start"><button class="b p">${setup?'Create admin & log in':'Log in'}</button></div>
-  <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mute)">Connection settings</summary>
-   <label>Web app URL</label><input id="lurl" value="${esc(cfg.url)}"></details></form>`}
+ lg.innerHTML=`<form class="lgc" onsubmit="return doLogin(event,'${mode}')"><div class="lgl">${LG_ART}</div>
+  <div class="lgr"><div class="lgt">${LG_BOX}<b>Supply Property System</b></div>
+  <p class="lm">${setup?'First-time setup: create the Admin account.':(pendingItem?'Please log in to view item <b>'+esc(pendingItem)+'</b>.':'Please log in.')}</p>
+  ${msg?`<p class="lm ${/^Connecting/.test(msg)?'':'bad'}">${esc(msg)}</p>`:''}
+  ${setup?`<label>Setup key (SETUP_KEY from Code.gs)</label><div class="lgi">${LG_KEY}<input id="lk" type="password" autocomplete="off" required></div>`:''}
+  <label>Username</label><div class="lgi">${LG_USER}<input id="lu" autocomplete="username" value="${esc(user||'')}" required></div>
+  <label>Password</label><div class="lgi">${LG_LOCK}<input id="lp" type="password" autocomplete="${setup?'new-password':'current-password'}" required></div>
+  ${setup?`<label>Confirm password (min. 8 characters)</label><div class="lgi">${LG_LOCK}<input id="lp2" type="password" autocomplete="new-password" required></div>`:''}
+  <div><button class="lgb">${LG_IN}<span>${setup?'Create admin & log in':'Log in'}</span></button></div>
+  <details><summary>Connection settings</summary>
+   <label>Web app URL</label><div class="lgi" style="--x:0"><input id="lurl" style="padding-left:14px" value="${esc(cfg.url)}"></div></details></div>
+  <div class="lgld" id="lgld"><div class="lgsp"><i></i>${LG_BOX}</div><b id="lgt1">Logging in…</b><div class="lgbar"><u></u></div><small>Please wait</small></div></form>`}
 async function doLogin(e,mode){
  e.preventDefault();cfg.url=lurl.value.trim();saveCfg();
  const setup=mode==='setup';
  const u0=lu.value;
  if(setup&&lp.value!==lp2.value){loginView('setup','Passwords do not match.',u0);return false}
+ const ld=document.getElementById('lgld');ld.classList.add('on');
+ const t0=Date.now(),wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{
   const j=await api(setup?{action:'setup',key:lk.value,username:lu.value,password:lp.value}:{action:'login',username:lu.value,password:lp.value});
-  if(j.error){loginView(mode,j.error,u0);return false}
+  if(j.error){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,j.error,u0);return false}
+  await wait(Math.max(0,4000-(Date.now()-t0)));   // loading animation ~4 sec
   cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;saveCfg();enterApp();
- }catch(err){loginView(mode,'Cannot reach the server: '+err.message,u0)}
+ }catch(err){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,'Cannot reach the server: '+err.message,u0)}
  return false}
 async function boot(){
  if(pendingItem0)return publicItem();
