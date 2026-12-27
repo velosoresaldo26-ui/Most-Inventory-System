@@ -270,6 +270,27 @@ nav button{padding:8px 9px;gap:5px;font-size:12.5px}nav button.nb{padding:8px 9p
 .lgg img{width:88px;height:88px;border-radius:50%;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.85)}
 .lgl svg{max-width:230px}
 @media(max-width:720px){.lgl{max-height:none;padding:14px}.lgl svg{display:none}.lgg img{width:70px;height:70px}}
+/* ===== LOADING SCREEN (after Log in) ===== */
+.ldc{position:relative;width:min(760px,100%);background:#fff;border-radius:28px;box-shadow:0 18px 50px rgba(8,60,40,.16);padding:34px 44px 30px;text-align:center;overflow:hidden}
+.ldc:before{content:"";position:absolute;right:-120px;top:-60px;width:420px;height:420px;border:1px solid #e3efe8;border-radius:50%}
+.ldst{position:relative;height:230px;display:flex;align-items:center;justify-content:center}
+.ldring{position:relative;width:200px;height:200px}
+.ldring svg.rg{position:absolute;inset:0;width:100%;height:100%;animation:lgspin 1.6s linear infinite}
+.ldring img{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);border-radius:50%;object-fit:cover;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.ldi{position:absolute;width:62px;height:62px;border-radius:50%;background:#e7f5ec;display:flex;align-items:center;justify-content:center;color:#5b9d79;animation:ldfl 3s ease-in-out infinite}
+.ldi svg{width:28px;height:28px}
+.ldi.a{left:9%;top:6%}.ldi.b{left:2%;top:58%;animation-delay:.6s}.ldi.c{right:9%;top:4%;animation-delay:1.2s}.ldi.d{right:1%;top:60%;animation-delay:1.8s}
+@keyframes ldfl{50%{transform:translateY(-7px)}}
+.ldc h2{margin:6px 0 0;font-size:30px;color:#0b6b3d}
+.ldc h3{margin:2px 0 0;font-size:17px;color:#0b6b3d;font-weight:700}
+.ldc p{margin:18px 0 18px;color:#444;font-size:16px}
+.ldbar{height:12px;border-radius:99px;background:#d9ece1;overflow:hidden;margin:0 auto;max-width:640px}
+.ldbar u{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0a6b3d,#4cc487);transition:width .15s linear}
+.ldpc{margin-top:12px;font-weight:700;color:#168a50;font-size:19px}
+.ldms{display:flex;align-items:center;gap:14px;margin:20px auto 0;max-width:640px;padding:14px 20px;border-radius:14px;background:#eef8f2;text-align:left}
+.ldms i{width:34px;height:34px;flex:none;border-radius:50%;border:4px dotted #38b072;animation:lgspin 1.4s linear infinite}
+.ldms b{display:block;font-size:15px;color:#0b3d2a}.ldms span{font-size:14px;color:#555}
+@media(max-width:640px){.ldc{padding:22px 16px}.ldst{height:190px}.ldring{width:150px;height:150px}.ldi{width:46px;height:46px}.ldi svg{width:21px;height:21px}.ldc h2{font-size:24px}.ldi.a{left:2%}.ldi.c{right:2%}}
 </style>
 </head>
 <body>
@@ -3261,20 +3282,37 @@ function loginView(mode,msg,user){
   <div><button class="lgb">${LG_IN}<span>${setup?'Create admin & log in':'Log in'}</span></button></div>
   <details><summary>Connection settings</summary>
    <label>Web app URL</label><div class="lgi" style="--x:0"><input id="lurl" style="padding-left:14px" value="${esc(cfg.url)}"></div></details></div>
-  <div class="lgld" id="lgld"><div class="lgsp"><i></i>${LG_BOX}</div><b id="lgt1">Logging in…</b><div class="lgbar"><u></u></div><small>Please wait</small></div></form>`}
+</form>`}
+const LD_ICO={a:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10l1.5 1.5L12 9M8 16l1.5 1.5L12 15M14 10.5h3M14 16.5h3"/></svg>',
+ b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></svg>',
+ c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v9H2zM13 9h4l3 3v3h-7"/><circle cx="6.5" cy="17" r="1.8"/><circle cx="16.5" cy="17" r="1.8"/></svg>',
+ d:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13h3v7M10.5 20V6h3v14M17 20V10h3v10M3 20h18"/></svg>'};
+const LD_MSG=[[0,'Verifying your account','Checking username and password…'],[30,'Loading system resources','Initializing modules and preparing your workspace…'],[65,'Syncing property records','Getting the latest data from the Google Sheet…'],[90,'Almost done','Opening your dashboard…']];
+function showLoader(){
+ lg.innerHTML=`<div class="ldc"><div class="ldst">
+  <div class="ldi a">${LD_ICO.a}</div><div class="ldi b">${LD_ICO.b}</div><div class="ldi c">${LD_ICO.c}</div><div class="ldi d">${LD_ICO.d}</div>
+  <div class="ldring"><svg class="rg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="#0e8a4f" stroke-width="9" stroke-linecap="round" stroke-dasharray="470 110" transform="rotate(-80 100 100)"/><circle cx="100" cy="100" r="92" fill="none" stroke="#3fb678" stroke-width="9" stroke-linecap="round" stroke-dasharray="9 14" stroke-dashoffset="-480" transform="rotate(-80 100 100)" opacity=".85"/></svg><img src="${LG_L2}" alt=""></div></div>
+  <h2>Processing…</h2><h3>Supply Property System</h3><p>Please wait while we load the system.</p>
+  <div class="ldbar"><u id="ldu"></u></div><div class="ldpc" id="ldp">0%</div>
+  <div class="ldms"><i></i><div><b id="ldt">${LD_MSG[0][1]}</b><span id="ldd">${LD_MSG[0][2]}</span></div></div></div>`;
+ let pct=0;const t0=Date.now();
+ const set=v=>{pct=v;const u=document.getElementById('ldu');if(!u)return;u.style.width=v+'%';document.getElementById('ldp').textContent=Math.round(v)+'%';
+  const m=[...LD_MSG].reverse().find(x=>v>=x[0]);document.getElementById('ldt').textContent=m[1];document.getElementById('ldd').textContent=m[2]};
+ const tm=setInterval(()=>{set(Math.min(99,(Date.now()-t0)/4000*100))},60);
+ return{done:()=>{clearInterval(tm);set(100)},stop:()=>clearInterval(tm),t0}}
 async function doLogin(e,mode){
  e.preventDefault();cfg.url=lurl.value.trim();saveCfg();
  const setup=mode==='setup';
- const u0=lu.value;
- if(setup&&lp.value!==lp2.value){loginView('setup','Passwords do not match.',u0);return false}
- const ld=document.getElementById('lgld');ld.classList.add('on');
- const t0=Date.now(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const u0=lu.value,p0=lp.value,k0=setup?lk.value:'';
+ if(setup&&p0!==lp2.value){loginView('setup','Passwords do not match.',u0);return false}
+ const L=showLoader(),wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{
-  const j=await api(setup?{action:'setup',key:lk.value,username:lu.value,password:lp.value}:{action:'login',username:lu.value,password:lp.value});
-  if(j.error){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,j.error,u0);return false}
-  await wait(Math.max(0,4000-(Date.now()-t0)));   // loading animation ~4 sec
+  const j=await api(setup?{action:'setup',key:k0,username:u0,password:p0}:{action:'login',username:u0,password:p0});
+  if(j.error){await wait(Math.max(0,900-(Date.now()-L.t0)));L.stop();loginView(mode,j.error,u0);return false}
+  await wait(Math.max(0,4000-(Date.now()-L.t0)));   // loading screen ~4 sec
+  L.done();await wait(350);
   cfg.session=j.session;cfg.user=j.user;cfg.role=j.role;cfg.edit=!!j.edit;cfg.owner=j.owner||'';saveCfg();enterApp();
- }catch(err){await wait(Math.max(0,800-(Date.now()-t0)));loginView(mode,'Cannot reach the server: '+err.message,u0)}
+ }catch(err){await wait(Math.max(0,900-(Date.now()-L.t0)));L.stop();loginView(mode,'Cannot reach the server: '+err.message,u0)}
  return false}
 async function boot(){
  if(pendingItem0)return publicItem();
