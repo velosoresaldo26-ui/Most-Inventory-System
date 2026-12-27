@@ -3212,6 +3212,8 @@ const saveCfg=()=>{try{localStorage.setItem(CFGKEY,JSON.stringify(cfg))}catch(e)
 let sync={state:'off',msg:'',rev:null,busy:false,dirty:false,t:null};
 const nrm=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 function badge(){const b=document.getElementById('syncb');if(!b)return;
+ /* Admin lang ang nakakakita ng Google Sheet status. Ang staff na pwedeng mag-edit ay makikita lang kapag may ERROR (para hindi mawala ang pagbabago nang hindi alam). */
+ b.style.display=(isAdmin()||(canEdit()&&sync.state==='err'))?'':'none';
  const m={off:['Not connected','#eef1f7','#6b7488'],pending:['Saving…','#fdf0d5','#b7791f'],ok:['Synced ✔','#dff5ec','#12805c'],err:['Sync error','#fbe3e0','#c0392b'],load:['Loading…','#e8efff','#1f5eff']}[sync.state];
  b.textContent='Google Sheet: '+m[0];b.style.background=m[1];b.style.color=m[2];b.style.cursor=sync.state==='err'?'pointer':'';b.onclick=sync.state==='err'?retrySync:null;b.title=(sync.state==='err'?'I-click para subukan ulit. ':'')+sync.msg}
 function retrySync(){sync.state='pending';badge();clearTimeout(sync.t);sync.t=setTimeout(push,200)}
