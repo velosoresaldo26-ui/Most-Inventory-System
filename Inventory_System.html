@@ -2854,19 +2854,20 @@ function vIcf(){
 const ISSK='inventory_iss_v1',ISS_ROWS=20;
 const issP=(()=>{try{return JSON.parse(localStorage.getItem(ISSK)||'{}')||{}}catch(e){return{}}})();
 const issSave=()=>{try{localStorage.setItem(ISSK,JSON.stringify(issP))}catch(e){}};
-const iss={t:'PPE',q:'',sec:'',pc:'',sel:new Set(),no:'',fund:'',fundM:0,user:'',userM:0,pos:'',life:'5 yrs',date:new Date().toISOString().slice(0,10)};
+const iss={t:'PPE',q:'',sec:'',pc:'',rb:'',sel:new Set(),no:'',fund:'',fundM:0,user:'',userM:0,pos:'',life:'5 yrs',date:new Date().toISOString().slice(0,10)};
 const f2=v=>num(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const issDate=v=>{if(!v)return'';const d=new Date(v+'T00:00:00');return isNaN(d)?v:d.toLocaleString('en-US',{month:'long'})+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()};
 const issDesc=r=>{let d=String(r.description||r.article||'').trim();const sn=String(r.serial||'').trim();if(sn&&!d.toUpperCase().includes(sn.toUpperCase()))d+=' SN: '+sn;return d};
 const issPool=()=>[...S.region,...S.lab].filter(r=>cls(r)===(iss.t==='PPE'?'PPE':'ICS'));
 const issItems=()=>issPool().filter(r=>iss.sel.has(r.id));
-function issShown(){const q=iss.q.trim().toLowerCase();return issPool().filter(r=>(!iss.sec||r.section===iss.sec)&&(!iss.pc||pcOf(r)===iss.pc)&&(!q||[r.propNumber,r.propNo,r.description,r.article,r.endUser,r.serial,r.accountable].join(' ').toLowerCase().includes(q)))}
+function issShown(){const q=iss.q.trim().toLowerCase();return issPool().filter(r=>(!iss.sec||r.section===iss.sec)&&(!iss.pc||pcOf(r)===iss.pc)&&(!iss.rb||String(r.endUser||'').trim().toLowerCase()===iss.rb.toLowerCase())&&(!q||[r.propNumber,r.propNo,r.description,r.article,r.endUser,r.serial,r.accountable].join(' ').toLowerCase().includes(q)))}
 const $i=id=>document.getElementById(id);
-function issTab(t){if(t==='REC'){iss.t='REC';return vIssRec()}iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;vIss()}
+function issTab(t){if(t==='REC'){iss.t='REC';return vIssRec()}iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.rb='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;vIss()}
 const issSeg=()=>`<div class="seg"><button class="${iss.t==='PPE'?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${iss.t==='ICS'?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button><button class="${iss.t==='REC'?'on':''}" onclick="issTab('REC')">📒 Records</button></div>`;
 function vIss(){
  if(iss.t==='REC')return vIssRec();
  const pool=issPool(),ics=iss.t==='ICS';
+ const rbm=new Map();pool.forEach(r=>{const x=String(r.endUser||'').trim();if(x&&!rbm.has(x.toLowerCase()))rbm.set(x.toLowerCase(),x)});const rbs=[...rbm.values()].sort((a,b)=>a.localeCompare(b));
  const secs=[...new Set(pool.map(r=>r.section).filter(Boolean))].sort(),pcl=[...new Set(pool.map(pcOf).filter(Boolean))].sort();
  main.innerHTML=`<div class="card noprint"><div class="bar"><h2 style="margin:0">Issuance of Property</h2>
   ${issSeg()}<span class="sp"></span><span id="is_msg" class="is_msg"></span>
@@ -2874,6 +2875,7 @@ function vIss(){
   <div class="bar"><input id="is_q" placeholder="🔍 Search property no., description, end user…" value="${esc(iss.q)}" oninput="iss.q=this.value;issList()">
   <select onchange="iss.sec=this.value;issList()" title="Division/Section"><option value="">All sections</option>${secs.map(x=>`<option ${x===iss.sec?'selected':''}>${esc(x)}</option>`).join('')}</select>
   ${pcSel(pcl,iss.pc,"iss.pc=this.value;issList()")}
+  <select onchange="iss.rb=this.value;issList()" title="Received by (End User)" style="max-width:240px"><option value="">Received by: All</option>${rbs.map(x=>`<option ${x.toLowerCase()===iss.rb.toLowerCase()?'selected':''}>${esc(x)}</option>`).join('')}</select>
   <button class="b" onclick="issAllShown()">Select all shown</button><button class="b" onclick="iss.sel.clear();issAuto();issList();issForm()">Clear</button><b id="is_n" style="margin-left:6px"></b></div>
   <div class="tw" style="max-height:36vh"><table><thead><tr><th></th><th>Property Number</th><th>Description</th><th>End User</th><th>Section</th><th class="n">Unit Cost</th></tr></thead><tbody id="is_b"></tbody></table></div></div>
   <div class="card noprint"><b>Form details</b><div class="fg" style="margin-top:8px">
