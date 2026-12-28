@@ -2944,7 +2944,7 @@ function issLists(){
  const a=$i('dl_isn'),b=$i('dl_isp');if(a)a.innerHTML=o(nm);if(b)b.innerHTML=o(ps)}
 const issSig=(who,ics)=>who==='issuer'
  ?{t:ics?'Received from:':'Issued by:',n:issP.name||'',c:ics?'Signature Over Printed Name':'Signature over Printed Name of Supply and/or Property Custodian',p:issP.pos||'',d:issDate(iss.date)}
- :{t:'Received by:',n:'',c:'Signature over Printed Name of Accountable Person',p:'',d:''};
+ :{t:'Received by:',n:iss.user||'',c:'Signature over Printed Name of Accountable Person',p:iss.pos||'',d:issDate(iss.date)};
 const issBlocks=ics=>ics?[issSig('issuer',1),issSig('receiver',1)]:[issSig('receiver',0),issSig('issuer',0)];
 function issPage(ch,p,pages){
  const ics=iss.t==='ICS',ent=String(stkHead().b||'').toUpperCase(),bl=issBlocks(ics);
