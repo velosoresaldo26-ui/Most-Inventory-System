@@ -2863,7 +2863,7 @@ const issItems=()=>issPool().filter(r=>iss.sel.has(r.id));
 function issShown(){const q=iss.q.trim().toLowerCase();return issPool().filter(r=>(!iss.sec||r.section===iss.sec)&&(!iss.pc||pcOf(r)===iss.pc)&&(!iss.rb||String(r.endUser||'').trim().toLowerCase()===iss.rb.toLowerCase())&&(!q||[r.propNumber,r.propNo,r.description,r.article,r.endUser,r.serial,r.accountable].join(' ').toLowerCase().includes(q)))}
 const $i=id=>document.getElementById(id);
 function issTab(t){if(t==='REC'){iss.t='REC';return vIssRec()}iss.t=t;iss.sel.clear();iss.q='';iss.no='';iss.sec='';iss.pc='';iss.rb='';iss.fund='';iss.fundM=0;iss.user='';iss.userM=0;iss.rcv='';iss.rcvPos='';vIss()}
-const issSeg=()=>`<div class="seg"><button class="${iss.t==='PPE'?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${iss.t==='ICS'?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button><button class="${iss.t==='REC'?'on':''}" onclick="issTab('REC')">📒 Records</button></div>`;
+const issSeg=()=>`<div class="seg"><button class="${iss.t==='PPE'?'on':''}" onclick="issTab('PPE')">PPE <small>(PAR)</small></button><button class="${iss.t==='ICS'?'on':''}" onclick="issTab('ICS')">Semi-Ex <small>(ICS)</small></button><button class="${iss.t==='REC'?'on':''}" onclick="issTab('REC')">📒 Fund Cluster Records</button></div>`;
 function vIss(){
  if(iss.t==='REC')return vIssRec();
  const pool=issPool(),ics=iss.t==='ICS';
